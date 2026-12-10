@@ -64,6 +64,13 @@
       "when": 1796931390383,
       "tag": "0009_setup_state_skip_initial_setup",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "6",
+      "when": 1796937883586,
+      "tag": "0010_production_place_weather_location",
+      "breakpoints": true
     }
   ]
 }

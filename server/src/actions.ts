@@ -1,6 +1,6 @@
-// Actions — Sistema de Operações e Manejo - Horta Com Areia.
+// Actions — Agenda de Manejos Horta com Areia.
 //
-// Sistema de uso pessoal: tudo é dado do próprio dono (locais de produção,
+// Sistema de uso pessoal: tudo é dado do próprio dono (propriedades,
 // tarefas, insumos...), gravado via ações e lido de volta sem cache de
 // origem externa. A única consulta externa é a verificação interna e
 // invisível de novidades no repositório público (ver bloco
@@ -233,6 +233,8 @@ const catalogOut = z.object({
       name: z.string(),
       kind: z.string(),
       place: z.string(),
+      city: z.string(),
+      state: z.string(),
       notes: z.string(),
       active: z.number(),
     }),
@@ -376,6 +378,67 @@ function setupStatePayload(row: SetupStateRow): z.infer<typeof setupStateOut> {
     instrucaoParaOMuse: INSTRUCAO_CONFIGURACAO_INICIAL,
   };
 }
+
+// ---------- Previsão do tempo (Open-Meteo) ----------
+//
+// A localização NUNCA é fixa no código: é a cidade/estado que a própria
+// pessoa preenche no cadastro do Local de produção (em Cadastros), vazia
+// por padrão. Sem cidade preenchida, nenhuma busca é feita e o Painel do
+// dia mostra só o aviso "Configure a localização do local de produção em
+// Cadastros para ver a previsão do tempo" — sem erro e sem dado inventado.
+// Fonte: Open-Meteo (https://open-meteo.com), gratuito, sem login nem
+// chave, com geocodificação da cidade em
+// https://geocoding-api.open-meteo.com/v1/search e previsão em
+// https://api.open-meteo.com/v1/forecast.
+
+const weatherDayOut = z.object({
+  date: z.string(),
+  tempMin: z.number().nullable(),
+  tempMax: z.number().nullable(),
+  precipitationMm: z.number().nullable(),
+  precipitationProbability: z.number().nullable(),
+});
+
+const weatherOut = z.object({
+  configured: z.boolean(),
+  ok: z.boolean(),
+  error: z.string(),
+  placeName: z.string(),
+  locationLabel: z.string(),
+  fetchedAt: z.string().nullable(),
+  current: z
+    .object({
+      temperature: z.number().nullable(),
+      humidity: z.number().nullable(),
+      windKmh: z.number().nullable(),
+      precipitationMm: z.number().nullable(),
+    })
+    .nullable(),
+  today: weatherDayOut.nullable(),
+  tomorrow: weatherDayOut.nullable(),
+});
+
+/** Minúsculas, sem acentos e sem espaços nas pontas — para comparar nomes. */
+function normalizeText(value: string): string {
+  return value
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .trim()
+    .toLowerCase();
+}
+
+// Sigla → nome do estado, para casar o estado digitado (ex.: "SP") com o
+// nome que a geocodificação do Open-Meteo devolve (ex.: "São Paulo").
+const UF_NAMES: Record<string, string> = {
+  AC: "Acre", AL: "Alagoas", AP: "Amapá", AM: "Amazonas", BA: "Bahia",
+  CE: "Ceará", DF: "Distrito Federal", ES: "Espírito Santo", GO: "Goiás",
+  MA: "Maranhão", MT: "Mato Grosso", MS: "Mato Grosso do Sul",
+  MG: "Minas Gerais", PA: "Pará", PB: "Paraíba", PR: "Paraná",
+  PE: "Pernambuco", PI: "Piauí", RJ: "Rio de Janeiro",
+  RN: "Rio Grande do Norte", RS: "Rio Grande do Sul", RO: "Rondônia",
+  RR: "Roraima", SC: "Santa Catarina", SP: "São Paulo", SE: "Sergipe",
+  TO: "Tocantins",
+};
 
 // ---------- Novidades do repositório (interno, invisível na tela) ----------
 //
@@ -602,6 +665,164 @@ export const Actions = {
     },
   }),
 
+  getWeather: defineAction({
+    description:
+      "Busca a previsão do tempo no Open-Meteo (gratuito, sem login nem chave) para o primeiro local de produção ativo que tenha cidade preenchida no cadastro. A localização é sempre a que a própria pessoa cadastrou — nenhuma cidade é fixa no código. Sem cidade cadastrada, retorna configured = false e a tela mostra só o aviso para configurar a localização em Cadastros, sem nenhum dado inventado. Com cidade, geocodifica pelo Open-Meteo, guarda as coordenadas no cadastro e retorna temperatura atual/mínima/máxima, umidade, vento e chuva de hoje e amanhã.",
+    request: z.object({}),
+    response: weatherOut,
+    async handler(ctx): Promise<z.infer<typeof weatherOut>> {
+      const db = ctx.db<typeof schema>();
+      const places = await db
+        .select()
+        .from(schema.productionPlaces)
+        .where(eq(schema.productionPlaces.active, 1))
+        .orderBy(asc(schema.productionPlaces.id));
+      const place = places.find((p) => p.city.trim() !== "");
+      if (!place) {
+        return {
+          configured: false,
+          ok: false,
+          error: "",
+          placeName: "",
+          locationLabel: "",
+          fetchedAt: null,
+          current: null,
+          today: null,
+          tomorrow: null,
+        };
+      }
+      const locationLabel = [place.city.trim(), place.state.trim()]
+        .filter(Boolean)
+        .join(" - ");
+      try {
+        let latitude = place.latitude;
+        let longitude = place.longitude;
+        let resolved = place.resolvedLocation;
+        if (latitude == null || longitude == null) {
+          const geoUrl =
+            "https://geocoding-api.open-meteo.com/v1/search?count=10&language=pt&format=json&name=" +
+            encodeURIComponent(place.city.trim());
+          const geoRes = await fetch(geoUrl, {
+            headers: { "User-Agent": "sistema-operacoes-manejo-previsao" },
+            signal: AbortSignal.timeout(15000),
+          });
+          if (!geoRes.ok) throw new Error(`Open-Meteo respondeu ${geoRes.status}`);
+          const geoData = (await geoRes.json()) as {
+            results?: {
+              latitude?: number;
+              longitude?: number;
+              name?: string;
+              admin1?: string;
+              country_code?: string;
+            }[];
+          };
+          const results = geoData.results ?? [];
+          const wantedState = normalizeText(place.state);
+          const wantedUf = UF_NAMES[place.state.trim().toUpperCase()] ?? "";
+          const picked =
+            results.find(
+              (r) =>
+                r.country_code === "BR" &&
+                wantedState !== "" &&
+                (normalizeText(r.admin1 ?? "") === wantedState ||
+                  normalizeText(r.admin1 ?? "") === normalizeText(wantedUf)),
+            ) ??
+            results.find((r) => r.country_code === "BR") ??
+            results[0];
+          if (!picked || picked.latitude == null || picked.longitude == null) {
+            throw new Error(
+              `Não encontrei a cidade “${place.city.trim()}” no serviço de previsão. Confira a grafia no cadastro do local de produção.`,
+            );
+          }
+          latitude = picked.latitude;
+          longitude = picked.longitude;
+          resolved = [picked.name ?? place.city.trim(), picked.admin1 ?? ""]
+            .filter(Boolean)
+            .join(" - ");
+          await db
+            .update(schema.productionPlaces)
+            .set({ latitude, longitude, resolvedLocation: resolved })
+            .where(eq(schema.productionPlaces.id, place.id));
+        }
+
+        const forecastUrl =
+          "https://api.open-meteo.com/v1/forecast?timezone=auto&forecast_days=3" +
+          `&latitude=${latitude}&longitude=${longitude}` +
+          "&current=temperature_2m,relative_humidity_2m,precipitation,wind_speed_10m" +
+          "&daily=temperature_2m_max,temperature_2m_min,precipitation_sum,precipitation_probability_max";
+        const fcRes = await fetch(forecastUrl, {
+          headers: { "User-Agent": "sistema-operacoes-manejo-previsao" },
+          signal: AbortSignal.timeout(15000),
+        });
+        if (!fcRes.ok) throw new Error(`Open-Meteo respondeu ${fcRes.status}`);
+        const fc = (await fcRes.json()) as {
+          current?: {
+            temperature_2m?: number;
+            relative_humidity_2m?: number;
+            precipitation?: number;
+            wind_speed_10m?: number;
+          };
+          daily?: {
+            time?: string[];
+            temperature_2m_max?: (number | null)[];
+            temperature_2m_min?: (number | null)[];
+            precipitation_sum?: (number | null)[];
+            precipitation_probability_max?: (number | null)[];
+          };
+        };
+        const dayAt = (idx: number): z.infer<typeof weatherDayOut> | null => {
+          const date = fc.daily?.time?.[idx];
+          if (!date) return null;
+          const num = (v: number | null | undefined) =>
+            v == null ? null : Math.round(v * 10) / 10;
+          return {
+            date,
+            tempMin: num(fc.daily?.temperature_2m_min?.[idx]),
+            tempMax: num(fc.daily?.temperature_2m_max?.[idx]),
+            precipitationMm: num(fc.daily?.precipitation_sum?.[idx]),
+            precipitationProbability: num(fc.daily?.precipitation_probability_max?.[idx]),
+          };
+        };
+        const todayIdx = Math.max(0, (fc.daily?.time ?? []).indexOf(todayStr()));
+        const round1 = (v: number | undefined) =>
+          v == null ? null : Math.round(v * 10) / 10;
+        return {
+          configured: true,
+          ok: true,
+          error: "",
+          placeName: place.name,
+          locationLabel: resolved || locationLabel,
+          fetchedAt: new Date().toISOString(),
+          current: fc.current
+            ? {
+                temperature: round1(fc.current.temperature_2m),
+                humidity: round1(fc.current.relative_humidity_2m),
+                windKmh: round1(fc.current.wind_speed_10m),
+                precipitationMm: round1(fc.current.precipitation),
+              }
+            : null,
+          today: dayAt(todayIdx),
+          tomorrow: dayAt(todayIdx + 1),
+        };
+      } catch (e) {
+        return {
+          configured: true,
+          ok: false,
+          error:
+            e instanceof Error
+              ? e.message.slice(0, 300)
+              : "Não foi possível buscar a previsão do tempo agora.",
+          placeName: place.name,
+          locationLabel,
+          fetchedAt: null,
+          current: null,
+          today: null,
+          tomorrow: null,
+        };
+      }
+    },
+  }),
+
   getCatalog: defineAction({
     description:
       "Retorna todos os cadastros: locais de produção, culturas, ciclos, tipos de operação, insumos, trabalhadores e programações.",
@@ -620,7 +841,7 @@ export const Actions = {
           db.select().from(schema.schedules).orderBy(desc(schema.schedules.id)),
         ]);
       return {
-        productionPlaces: productionPlaces.map((pp) => ({ id: pp.id, name: pp.name, kind: pp.kind, place: pp.place, notes: pp.notes, active: pp.active })),
+        productionPlaces: productionPlaces.map((pp) => ({ id: pp.id, name: pp.name, kind: pp.kind, place: pp.place, city: pp.city, state: pp.state, notes: pp.notes, active: pp.active })),
         crops,
         cycles: cycles.map((c) => ({ id: c.id, label: c.label, productionPlaceId: c.productionPlaceId, cropId: c.cropId, plantedOn: c.plantedOn, expectedHarvestOn: c.expectedHarvestOn, status: c.status, notes: c.notes })),
         operationTypes,
@@ -693,12 +914,14 @@ export const Actions = {
   }),
 
   saveProductionPlace: defineAction({
-    description: "Cria ou atualiza um local de produção (horta, canteiro, estufa) — entidade única que substitui propriedade e local.",
+    description: "Cria ou atualiza um local de produção (horta, canteiro, estufa) — entidade única que substitui propriedade e local. Cidade e estado são a localização que a própria pessoa preenche para a previsão do tempo (Open-Meteo); ficam vazios por padrão e, ao mudar, as coordenadas resolvidas são limpas para o sistema buscar de novo.",
     request: z.object({
       id: z.number().int().positive().nullable().default(null),
       name: z.string().trim().min(1, "Informe o nome do local de produção").max(120),
       kind: optText(60),
       place: optText(160),
+      city: optText(120),
+      state: optText(60),
       notes: optText(500),
       active: z.boolean().default(true),
     }),
@@ -709,9 +932,27 @@ export const Actions = {
         name: args.name,
         kind: args.kind || "Canteiro",
         place: args.place,
+        city: args.city,
+        state: args.state,
         notes: args.notes,
         active: args.active ? 1 : 0,
       };
+      if (args.id) {
+        // Se a cidade ou o estado mudou, as coordenadas guardadas não
+        // valem mais: limpa para a próxima consulta resolver de novo.
+        const [current] = await db
+          .select()
+          .from(schema.productionPlaces)
+          .where(eq(schema.productionPlaces.id, args.id));
+        if (current && (current.city !== args.city || current.state !== args.state)) {
+          await db
+            .update(schema.productionPlaces)
+            .set({ ...values, latitude: null, longitude: null, resolvedLocation: "" })
+            .where(eq(schema.productionPlaces.id, args.id));
+          ctx.invalidateQueries();
+          return { ok: true, id: args.id };
+        }
+      }
       if (args.id) {
         await db.update(schema.productionPlaces).set(values).where(eq(schema.productionPlaces.id, args.id));
         ctx.invalidateQueries();

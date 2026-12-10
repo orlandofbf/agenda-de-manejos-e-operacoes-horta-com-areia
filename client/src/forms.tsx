@@ -108,6 +108,7 @@ function useInvalidate() {
     void queryClient.invalidateQueries({ queryKey: ["catalog"] });
     void queryClient.invalidateQueries({ queryKey: ["tasks"] });
     void queryClient.invalidateQueries({ queryKey: ["carencias"] });
+    void queryClient.invalidateQueries({ queryKey: ["weather"] });
   };
 }
 
@@ -160,6 +161,8 @@ export function ProductionPlaceForm({
   const [name, setName] = useState(initial?.name ?? "");
   const [kind, setKind] = useState(initial?.kind ?? "Canteiro");
   const [place, setPlace] = useState(initial?.place ?? "");
+  const [city, setCity] = useState(initial?.city ?? "");
+  const [state, setState] = useState(initial?.state ?? "");
   const [notes, setNotes] = useState(initial?.notes ?? "");
   const [error, setError] = useState("");
   const save = useMutation({
@@ -169,6 +172,8 @@ export function ProductionPlaceForm({
         name: name.trim(),
         kind,
         place,
+        city,
+        state,
         notes,
         active: initial ? initial.active === 1 : true,
       }),
@@ -191,7 +196,7 @@ export function ProductionPlaceForm({
       }}
     >
       <Field label="Nome do local de produção">
-        <TextInput {...FIELDS.saveProductionPlace.name} value={name} onChange={(e) => setName(e.target.value)} autoFocus placeholder="Minha horta, Horta…" />
+        <TextInput {...FIELDS.saveProductionPlace.name} value={name} onChange={(e) => setName(e.target.value)} autoFocus placeholder="Horta Escola, Minha horta, Horta…" />
       </Field>
       <Field label="Tipo">
         <Select aria-label="Tipo do local de produção" value={kind} onChange={(e) => setKind(e.target.value)}>
@@ -203,8 +208,19 @@ export function ProductionPlaceForm({
         </Select>
       </Field>
       <Field label="Localidade">
-        <TextInput {...FIELDS.saveProductionPlace.place} value={place} onChange={(e) => setPlace(e.target.value)} placeholder="Cidade, bairro, sítio…" />
+        <TextInput {...FIELDS.saveProductionPlace.place} value={place} onChange={(e) => setPlace(e.target.value)} placeholder="Bairro, sítio, estrada…" />
       </Field>
+      <div className="grid grid-cols-[1fr_110px] gap-3">
+        <Field label="Cidade (para a previsão do tempo)">
+          <TextInput {...FIELDS.saveProductionPlace.city} value={city} onChange={(e) => setCity(e.target.value)} placeholder="A cidade deste local" />
+        </Field>
+        <Field label="Estado (UF)">
+          <TextInput {...FIELDS.saveProductionPlace.state} value={state} onChange={(e) => setState(e.target.value)} placeholder="UF" />
+        </Field>
+      </div>
+      <p className="-mt-1 text-sm leading-snug text-[var(--dim)]">
+        Com a cidade preenchida, o Painel do dia mostra a previsão do tempo deste local (chuva, temperatura, umidade e vento) e avisa quando a chuva atrapalha um manejo. Pode deixar vazio e preencher depois.
+      </p>
       <Field label="Observações">
         <TextArea {...FIELDS.saveProductionPlace.notes} value={notes} onChange={(e) => setNotes(e.target.value)} />
       </Field>

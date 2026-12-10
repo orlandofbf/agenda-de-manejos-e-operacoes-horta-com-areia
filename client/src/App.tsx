@@ -16,6 +16,9 @@ import {
   Circle,
   ClipboardList,
   Clock,
+  CloudRain,
+  CloudSun,
+  Droplets,
   Eye,
   FlaskConical,
   Home,
@@ -30,13 +33,16 @@ import {
   Repeat,
   Rocket,
   Search,
+  RefreshCw,
   ShieldAlert,
   Sprout,
   Sun,
+  Thermometer,
   Trash2,
   Undo2,
   Users,
   Wheat,
+  Wind,
   X,
 } from "lucide-react";
 import type { Actions } from "../../server/src/actions";
@@ -56,6 +62,7 @@ import {
   formatDayLong,
   formatDayShort,
   fmtQty,
+  fmtWeather,
   isLowStock,
   mondayOf,
   monthTitle,
@@ -63,6 +70,7 @@ import {
   stockShortage,
   todayISO,
   toISODate,
+  willRain,
   type CarenciaItem,
   type Catalog,
   type Cycle,
@@ -72,6 +80,7 @@ import {
   type ProductionPlace,
   type Schedule,
   type Task,
+  type WeatherDay,
 } from "./lib";
 import {
   CropForm,
@@ -570,7 +579,7 @@ function PrimeirosPassos({
   });
 
   const place =
-    catalog.productionPlaces[0] ?? null;
+    catalog.productionPlaces.find((l) => l.name.toLowerCase().includes("horta escola")) ?? catalog.productionPlaces[0] ?? null;
   const crop =
     catalog.crops.find((c) => c.name.toLowerCase().includes("alface")) ?? catalog.crops[0] ?? null;
   const employee = catalog.employees[0] ?? null;
@@ -628,7 +637,7 @@ function PrimeirosPassos({
       label: "Cadastrar um trabalhador",
       detail: employee
         ? `${employee.name}${employee.role ? ` — ${employee.role}` : ""} pode ser escolhido como executor`
-        : "Cadastre quem ajuda você na horta: ele vira uma opção de executor nas programações e tarefas. O executor continua obrigatório, com você, o dono, como padrão.",
+        : "Cadastre quem ajuda você na horta: ele vira uma opção de executor nas programações e tarefas. O executor continua obrigatório, com você como padrão.",
       done: catalog.employees.length > 0,
       actionLabel: "Cadastrar",
       onAction: () => setSheet({ kind: "employee", initial: null }),
@@ -755,6 +764,191 @@ function PrimeirosPassos({
           </p>
         ) : null}
       </div>
+    </section>
+  );
+}
+
+// ---------- previsão do tempo (Open-Meteo) ----------
+
+function WeatherDayBlock({ label, day }: { label: string; day: WeatherDay | null }) {
+  if (!day) return null;
+  const rain = willRain(day);
+  return (
+    <div className="min-w-0 flex-1 rounded-lg bg-[var(--surface-alt)] px-3 py-2.5">
+      <p className="text-xs font-semibold uppercase tracking-wide text-[var(--dim)]">
+        {label} · {formatDayLong(day.date)}
+      </p>
+      <p className={`mt-1.5 flex items-center gap-1.5 text-sm font-medium ${rain ? "text-[var(--warn)]" : ""}`}>
+        <CloudRain size={15} aria-hidden="true" className="shrink-0" />
+        {day.precipitationMm == null && day.precipitationProbability == null
+          ? "Chuva sem previsão disponível"
+          : rain
+            ? `Deve chover: ${fmtWeather(day.precipitationMm)} mm${day.precipitationProbability != null ? ` · chance de ${fmtWeather(day.precipitationProbability)}%` : ""}`
+            : `Sem chuva prevista${day.precipitationMm != null && day.precipitationMm > 0 ? ` (${fmtWeather(day.precipitationMm)} mm)` : ""}`}
+      </p>
+      <p className="mt-1 flex items-center gap-1.5 text-sm text-[var(--dim)]">
+        <Thermometer size={15} aria-hidden="true" className="shrink-0" />
+        {fmtWeather(day.tempMin)}° – {fmtWeather(day.tempMax)}°
+      </p>
+    </div>
+  );
+}
+
+function WeatherCard({
+  catalog,
+  todayTasks,
+  goTo,
+}: {
+  catalog: Catalog;
+  todayTasks: Task[];
+  goTo: (tab: Tab) => void;
+}) {
+  const weather = useQuery({
+    queryKey: ["weather"],
+    queryFn: () => api.getWeather({}),
+    staleTime: 10 * 60 * 1000,
+    retry: false,
+  });
+  const data = weather.data;
+
+  if (weather.isPending) {
+    return (
+      <section aria-label="Previsão do tempo" className="rounded-[var(--radius)] border border-[var(--border)] bg-[var(--surface)] p-4 shadow-[0_1px_2px_rgba(18,42,25,0.05)] sm:p-5">
+        <p className="flex items-center gap-2 text-sm text-[var(--dim)]">
+          <CloudSun size={18} aria-hidden="true" /> Buscando a previsão do tempo…
+        </p>
+      </section>
+    );
+  }
+
+  // Sem localização configurada: aviso simples, sem erro e sem dado inventado.
+  if (!data || !data.configured) {
+    return (
+      <section aria-label="Previsão do tempo" className="flex flex-wrap items-center gap-3 rounded-[var(--radius)] border border-[var(--border)] bg-[var(--surface)] px-4 py-3 shadow-[0_1px_2px_rgba(18,42,25,0.05)]">
+        <span aria-hidden="true" className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[var(--surface-alt)] text-[var(--accent)]">
+          <CloudSun size={19} />
+        </span>
+        <p className="min-w-0 flex-1 text-sm leading-snug">
+          Configure a localização do local de produção em Cadastros para ver a previsão do tempo
+        </p>
+        <button
+          type="button"
+          onClick={() => goTo("cadastros")}
+          className="inline-flex min-h-11 items-center rounded-[var(--radius)] border border-[var(--border)] px-3.5 text-sm font-medium"
+        >
+          Ir para Cadastros
+        </button>
+      </section>
+    );
+  }
+
+  if (!data.ok) {
+    return (
+      <section aria-label="Previsão do tempo" className="rounded-[var(--radius)] border border-[var(--border)] bg-[var(--surface)] p-4 shadow-[0_1px_2px_rgba(18,42,25,0.05)] sm:p-5">
+        <div className="flex flex-wrap items-center gap-3">
+          <div className="min-w-0 flex-1">
+            <h3 className="flex items-center gap-2 font-display text-lg font-semibold">
+              <CloudSun size={19} aria-hidden="true" /> Previsão do tempo
+            </h3>
+            <p className="mt-1 text-sm leading-snug text-[var(--dim)]">
+              Não foi possível buscar a previsão agora{data.locationLabel ? ` para ${data.locationLabel}` : ""}. Tente de novo em alguns minutos.
+            </p>
+            {data.error ? <p className="mt-1 text-xs text-[var(--dim)]">{data.error}</p> : null}
+          </div>
+          <button
+            type="button"
+            onClick={() => void weather.refetch()}
+            disabled={weather.isFetching}
+            className="inline-flex min-h-11 items-center gap-2 rounded-[var(--radius)] border border-[var(--border)] px-3.5 text-sm font-medium disabled:opacity-50"
+          >
+            <RefreshCw size={15} aria-hidden="true" /> Tentar de novo
+          </button>
+        </div>
+      </section>
+    );
+  }
+
+  // Alertas de chuva cruzando a previsão de hoje com as tarefas do dia.
+  const rainAlerts: string[] = [];
+  if (willRain(data.today)) {
+    const chuva = `${fmtWeather(data.today?.precipitationMm ?? null)} mm previstos para hoje`;
+    for (const task of todayTasks) {
+      if (task.status !== "pendente" && task.status !== "ciente") continue;
+      const op = catalog.operationTypes.find((o) => o.id === task.operationTypeId);
+      if (!op) continue;
+      if (op.category === "defensivo") {
+        rainAlerts.push(
+          `“${task.title}” é aplicação de defensivo e hoje deve chover (${chuva}): a chuva pode lavar o produto. Considere adiar a aplicação.`,
+        );
+      } else if (op.category === "irrigacao") {
+        rainAlerts.push(
+          `“${task.title}” é irrigação e hoje deve chover (${chuva}): talvez dê para pular a irrigação de hoje.`,
+        );
+      }
+    }
+  }
+  const fetchedTime = data.fetchedAt
+    ? new Date(data.fetchedAt).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" })
+    : null;
+
+  return (
+    <section aria-label="Previsão do tempo" className="rounded-[var(--radius)] border border-[var(--border)] bg-[var(--surface)] p-4 shadow-[0_1px_2px_rgba(18,42,25,0.05)] sm:p-5">
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div className="min-w-0">
+          <h3 className="flex items-center gap-2 font-display text-lg font-semibold">
+            <CloudSun size={19} aria-hidden="true" /> Previsão do tempo
+          </h3>
+          <p className="mt-0.5 flex items-center gap-1 text-sm text-[var(--dim)]">
+            <MapPin size={14} aria-hidden="true" className="shrink-0" />
+            {data.placeName ? `${data.placeName} · ` : ""}{data.locationLabel}
+          </p>
+        </div>
+        {data.current && data.current.temperature != null ? (
+          <p className="font-display text-3xl font-semibold leading-none">
+            {fmtWeather(data.current.temperature)}°
+            <span className="ml-2 align-middle text-sm font-normal text-[var(--dim)]">agora</span>
+          </p>
+        ) : null}
+      </div>
+
+      {data.current ? (
+        <div className="mt-3 flex flex-wrap gap-x-5 gap-y-1.5 text-sm">
+          <span className="inline-flex items-center gap-1.5">
+            <Droplets size={15} aria-hidden="true" className="text-[var(--accent)]" />
+            Umidade do ar: {data.current.humidity != null ? `${fmtWeather(data.current.humidity)}%` : "—"}
+          </span>
+          <span className="inline-flex items-center gap-1.5">
+            <Wind size={15} aria-hidden="true" className="text-[var(--accent)]" />
+            Vento: {data.current.windKmh != null ? `${fmtWeather(data.current.windKmh)} km/h` : "—"}
+          </span>
+          {data.current.precipitationMm != null && data.current.precipitationMm > 0 ? (
+            <span className="inline-flex items-center gap-1.5">
+              <CloudRain size={15} aria-hidden="true" className="text-[var(--accent)]" />
+              Chovendo agora: {fmtWeather(data.current.precipitationMm)} mm
+            </span>
+          ) : null}
+        </div>
+      ) : null}
+
+      <div className="mt-3 flex flex-col gap-2 sm:flex-row">
+        <WeatherDayBlock label="Hoje" day={data.today} />
+        <WeatherDayBlock label="Amanhã" day={data.tomorrow} />
+      </div>
+
+      {rainAlerts.length > 0 ? (
+        <div className="mt-3 space-y-2 rounded-lg bg-[var(--warn-bg)] px-3 py-2.5">
+          {rainAlerts.map((alert, i) => (
+            <p key={i} className="flex items-start gap-2 text-sm font-medium text-[var(--warn)]">
+              <AlertTriangle size={16} aria-hidden="true" className="mt-0.5 shrink-0" />
+              <span>{alert}</span>
+            </p>
+          ))}
+        </div>
+      ) : null}
+
+      <p className="mt-3 text-xs text-[var(--dim)]">
+        Fonte: Open-Meteo{fetchedTime ? ` · buscado às ${fetchedTime}` : ""}
+      </p>
     </section>
   );
 }
@@ -890,6 +1084,10 @@ function HojeView({
           </div>
         </div>
       </section>
+
+      {/* Previsão do tempo do local de produção (Open-Meteo). Sem cidade
+          configurada no cadastro, mostra só o aviso para configurar. */}
+      <WeatherCard catalog={catalog} todayTasks={todayTasks} goTo={goTo} />
 
       {/* Primeiros passos: guia de montagem enquanto falta o básico.
           Pode ser pulado/dispensado a qualquer hora; quem pulou vê só um
@@ -1830,7 +2028,7 @@ function CadastrosView({
                   itemRow(
                     `production-place-${pp.id}`,
                     pp.name,
-                    [pp.kind, pp.place, pp.notes, pp.active !== 1 ? "inativo" : ""].filter(Boolean).join(" · "),
+                    [pp.kind, pp.place, [pp.city, pp.state].filter(Boolean).join(" - "), pp.notes, pp.active !== 1 ? "inativo" : ""].filter(Boolean).join(" · "),
                     <RowActions
                       onEdit={() => setSheet({ kind: "productionPlace", initial: pp })}
                       onDelete={() => del.mutate({ kind: "productionPlace", id: pp.id })}
@@ -2177,7 +2375,7 @@ function SidebarContent({
             {catalog.productionPlaces.length} local(is) de produção · {catalog.schedules.filter((s) => s.active === 1).length} programação(ões) ativa(s)
           </p>
         ) : null}
-        <p className="px-1 text-xs text-[var(--sidebar-dim)]">Uso pessoal</p>
+        <p className="px-1 text-xs text-[var(--sidebar-dim)]">Você · uso pessoal</p>
       </div>
     </div>
   );

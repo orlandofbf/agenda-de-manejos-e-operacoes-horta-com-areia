@@ -27,6 +27,11 @@ Só o dono entra nele.
   Trabalhador é só um nome na lista. Ele não entra no sistema. Não tem login nem senha.
 - Tem modelos prontos em um toque: Aplicação de defensivo, Aplicação foliar,
   Sanitização e desinfecção, Irrigação e Colheita.
+- Mostra a previsão do tempo no Painel do dia, quando a cidade e o estado
+  do local de produção estão preenchidos em Cadastros: temperatura, umidade,
+  vento e se vai chover hoje e amanhã. E avisa se a chuva pode atrapalhar
+  um trabalho do dia — por exemplo, se o defensivo pode ser lavado pela chuva,
+  ou se dá para pular a irrigação.
 - Funciona bem no celular.
 
 ## Como instalar
@@ -70,6 +75,12 @@ Não precisa responder pergunta nenhuma para instalar. Não precisa configurar n
 Depois de instalado, dentro do mesmo chat, ele mostra o sistema para você: onde está o card, como abrir,
 e dá umas orientações curtas de uso — onde ficam as coisas principais:
 o Painel do dia, a Agenda, as Tarefas e os Cadastros.
+
+Ele também vai te orientar a preencher a cidade e o estado do seu local de produção,
+em Cadastros, para ligar a previsão do tempo. Sem a cidade e o estado, não aparece
+a previsão. Com eles preenchidos, o sistema mostra a previsão no Painel do dia
+e dá dicas de manejo — por exemplo, avisa se vai chover e a aplicação de defensivo
+pode ser lavada pela chuva, ou se dá para pular a irrigação.
 
 Só depois de instalado, se você quiser, ele pergunta:
 

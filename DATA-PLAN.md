@@ -6,7 +6,15 @@ Também é dado da própria pessoa, gravado por ação do sistema (`setSetupDism
 
 Dentro do sistema, os Primeiros passos são só o checklist guiado simples, com um botão discreto "Pular a configuração inicial" e um X para fechar o guia; quem fecha vê a faixa discreta "Configuração inicial pulada", com "Ver os Primeiros passos" e "Ir para Cadastros" para voltar depois. Nenhuma pergunta sobre instalar direto ou configurar passo a passo aparece dentro do sistema, em nenhuma tela: essa conversa fica só no chat, nas orientações do repositório (README e INSTALACAO), que mandam o Muse instalar direto e automaticamente depois do "Sim" da confirmação de segurança e só depois mostrar o sistema. A instrução embutida nas ações `getSetupState`/`setSetupDismissed` (campo `instrucaoParaOMuse`) diz exatamente isso.
 
-## Fonte externa única: verificação interna de novidades
+## Previsão do tempo: Open-Meteo, com a localização da própria pessoa
+
+- Serviço: Open-Meteo (https://open-meteo.com), gratuito, sem login nem chave.
+- Geocodificação da cidade: https://geocoding-api.open-meteo.com/v1/search (a ação `getWeather` busca a cidade que a pessoa preencheu, prefere resultado no Brasil e casa o estado/UF com o `admin1` retornado).
+- Previsão: https://api.open-meteo.com/v1/forecast (temperatura atual/mínima/máxima, umidade do ar, vento e chuva de hoje e amanhã, nas coordenadas resolvidas).
+- A localização NÃO é fixa no código nem vem preenchida: são os campos `city`/`state` do cadastro do Local de produção (em Cadastros), vazios por padrão, preenchidos por quem usa o sistema depois de instalar. As coordenadas resolvidas ficam guardadas no próprio cadastro (`latitude`/`longitude`/`resolved_location`) e são limpas quando a cidade ou o estado muda.
+- Sem cidade preenchida, nenhuma busca é feita: o Painel do dia mostra só o aviso "Configure a localização do local de produção em Cadastros para ver a previsão do tempo", sem erro e sem nenhum dado inventado.
+
+## Fonte externa: verificação interna de novidades
 
 - Repositório público: https://github.com/orlandofbf/agenda-de-manejos-e-operacoes-horta-com-areia
 - Consulta usada pela ação interna `checkForUpdates` (em segundo plano, duas vezes por semana (segunda e quinta de manhã), invisível na tela): https://api.github.com/repos/orlandofbf/agenda-de-manejos-e-operacoes-horta-com-areia/commits/main

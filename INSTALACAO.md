@@ -48,6 +48,12 @@ O sistema é só para o dono da horta. Só o dono entra nele.
 Não tem login de trabalhador. Não tem acesso de outra pessoa.
 Trabalhador aqui é só um nome na lista, para dizer quem vai fazer cada trabalho.
 
+O sistema também mostra a previsão do tempo no Painel do dia, quando a cidade
+e o estado do local de produção estão preenchidos em Cadastros.
+A previsão vem do Open-Meteo, gratuito, sem login nem chave.
+Sem a cidade preenchida, aparece só um aviso simples para configurar
+a localização em Cadastros. Nunca invente uma cidade.
+
 ## Antes de começar
 
 A pessoa precisa ter:
@@ -117,6 +123,9 @@ Monte o sistema com estes arquivos, na mesma pasta, com os mesmos nomes:
   `drizzle/0005_employees_table.sql`,
   `drizzle/0006_task_stock_deducted_amount.sql`,
   `drizzle/0007_production_places_unify_property_location.sql`,
+  `drizzle/0008_update_state_table.sql`,
+  `drizzle/0009_setup_state_skip_initial_setup.sql`,
+  `drizzle/0010_production_place_weather_location.sql`,
   `drizzle/meta/_journal.json`
 - `AGENTS.md` e `DATA-PLAN.md`
 
@@ -172,6 +181,16 @@ Só depois de instalado, dentro do mesmo chat exclusivo, mostre o sistema para a
   ver o que tem para hoje, ver o calendário, criar uma tarefa.
 - Não faça perguntas de configuração aqui. Só mostre e explique.
 
+Oriente a pessoa a preencher a cidade e o estado do local de produção,
+em Cadastros. Explique, com palavras simples e frases curtas, que sem
+a cidade e o estado não aparece a previsão do tempo, e que com eles
+preenchidos o sistema mostra a previsão no Painel do dia — temperatura,
+umidade, vento e se vai chover hoje e amanhã — e dá dicas de manejo.
+Por exemplo: avisar se vai chover e a aplicação de defensivo pode ser
+lavada pela chuva, ou se dá para pular a irrigação porque vai chover.
+Se ela quiser preencher na hora, ajude. Se preferir deixar para depois,
+diga que pode preencher quando quiser, em Cadastros, no Local de produção.
+
 Depois, pergunte, com estas palavras:
 
 > Quer que eu pergunte passo a passo para configurar, ou prefere configurar depois, com calma, em Cadastros?
@@ -213,6 +232,14 @@ Pergunte:
 Cadastre esse nome como o Local de produção. É obrigatório.
 Se a pessoa disser mais de um lugar, cadastre um de cada vez,
 perguntando o nome de cada um.
+
+Pergunte também a cidade e o estado desse local, para a previsão do tempo.
+Explique, com palavras simples, que sem a cidade e o estado não aparece
+a previsão do tempo, e que com eles preenchidos o sistema mostra a previsão
+no Painel do dia e dá dicas de manejo — por exemplo, se vai chover e
+a aplicação de defensivo pode ser lavada pela chuva, ou se dá para pular
+a irrigação porque vai chover. A cidade e o estado ficam vazios
+se a pessoa não disser. Nunca invente nenhuma cidade.
 
 ### Pergunta 2 — Trabalhadores
 
@@ -306,6 +333,9 @@ Antes de dizer que terminou, confira:
   "Configuração inicial pulada", e dá para voltar aos Primeiros passos
   depois, no botão "Ver os Primeiros passos", ou ir direto para Cadastros.
 - Se ela escolheu configurar passo a passo: o Painel do dia mostra os Primeiros passos com os itens dela marcados.
+- Se ela preencheu a cidade e o estado do local de produção, o Painel do dia
+  mostra a previsão do tempo. Se não preencheu, aparece só o aviso simples
+  para configurar a localização em Cadastros, sem erro.
 - O executor padrão é o dono.
 
 Depois diga, com palavras simples, que está pronto e o que ela pode fazer primeiro:

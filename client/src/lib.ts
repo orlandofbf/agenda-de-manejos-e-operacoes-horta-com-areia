@@ -10,6 +10,20 @@ export type InputRow = Catalog["inputs"][number];
 export type Employee = Catalog["employees"][number];
 export type Schedule = Catalog["schedules"][number];
 export type Task = ApiResponse<typeof api, "listTasks">["tasks"][number];
+export type Weather = ApiResponse<typeof api, "getWeather">;
+export type WeatherDay = NonNullable<Weather["today"]>;
+
+/** Vai chover de verdade neste dia? (volume ou chance alta de chuva) */
+export function willRain(day: WeatherDay | null): boolean {
+  if (!day) return false;
+  return (day.precipitationMm ?? 0) >= 1 || (day.precipitationProbability ?? 0) >= 50;
+}
+
+/** Formata um número da previsão: "24,5" em pt-BR, sem casa se for inteiro. */
+export function fmtWeather(n: number | null): string {
+  if (n == null) return "—";
+  return n.toLocaleString("pt-BR", { maximumFractionDigits: 1 });
+}
 export type CarenciaItem = ApiResponse<typeof api, "listCarencias">["items"][number];
 
 export const CATEGORIES: Record<string, string> = {

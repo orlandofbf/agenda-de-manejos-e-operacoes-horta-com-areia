@@ -1,4 +1,4 @@
-// Drizzle schema — Sistema de Operações e Manejo - Horta Com Areia.
+// Drizzle schema — Agenda de Manejos Horta com Areia.
 //
 // Uso pessoal: o sistema é só do dono, sem alunos nem equipe.
 //
@@ -43,6 +43,18 @@ export const productionPlaces = sqliteTable("production_places", {
   name: text("name").notNull(),
   kind: text("kind").notNull().default("Canteiro"),
   place: text("place").notNull().default(""),
+  // Localização para a previsão do tempo (Open-Meteo): a própria pessoa
+  // preenche a cidade e o estado dela no cadastro do local de produção.
+  // Nada é fixo no código e nada vem preenchido: sem cidade, o Painel do
+  // dia mostra só o aviso para configurar a localização em Cadastros.
+  city: text("city").notNull().default(""),
+  state: text("state").notNull().default(""),
+  // Coordenadas resolvidas pela geocodificação do Open-Meteo a partir da
+  // cidade/estado, guardadas para não repetir a busca. São limpas quando
+  // a pessoa muda a cidade ou o estado.
+  latitude: real("latitude"),
+  longitude: real("longitude"),
+  resolvedLocation: text("resolved_location").notNull().default(""),
   notes: text("notes").notNull().default(""),
   active: integer("active").notNull().default(1),
   createdAt: createdAt(),

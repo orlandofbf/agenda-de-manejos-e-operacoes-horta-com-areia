@@ -1,5 +1,5 @@
 {
-  "description": "Personal scheduling system for your own hydroponics vegetable garden, focused on operações e manejo: agenda calendar, tasks, defensivo applications with carência, insumos stock, cultures, cycles and production places.",
+  "description": "Personal scheduling system for your own sand-culture vegetable garden, focused on manejos e operações: agenda calendar, tasks, defensivo applications with carência, insumos stock, cultures, cycles and production places.",
   "entry": "client/dist/index.html",
   "name": "Sistema de Operações e Manejo - Horta Com Areia",
   "platformVersion": 33,
