@@ -78,6 +78,8 @@ Depois de instalado, dentro do mesmo chat, ele mostra o sistema para você: onde
 e dá umas orientações curtas de uso — onde ficam as coisas principais:
 o Painel do dia, a Agenda, as Tarefas e os Cadastros.
 
+Ele também baixa a imagem de exemplo que está neste repositório, na pasta docs/imagens/pe-de-alface.png, e mostra ela no chat para você ver. É só um exemplo: um pé de alface verde crescendo na areia.
+
 Ele também vai te orientar a preencher a cidade e o estado do seu local de produção,
 em Cadastros, para ligar a previsão do tempo. Sem a cidade e o estado, não aparece
 a previsão. Com eles preenchidos, o sistema mostra a previsão no Painel do dia
@@ -97,7 +99,8 @@ em Cadastros, quando quiser. E dá para voltar aos Primeiros passos depois, se q
 3. O seu Muse cria o chat, com o nome exato "Sistema de Operações e Manejo - Horta Com Areia". O chat novo já nasce com tudo dentro: o link, o nome do sistema e as orientações. Você não precisa colar nada de novo nem repetir nada.
 4. Dentro do chat novo, o seu Muse instala direto, sem perguntar nada antes.
    Depois de instalado, ele mostra onde está o sistema, como abrir,
-   e dá umas orientações curtas de uso.
+   e dá umas orientações curtas de uso. Ele também baixa a imagem de exemplo
+   docs/imagens/pe-de-alface.png e mostra ela no chat.
 5. Só depois, se você quiser, ele pergunta passo a passo para configurar.
    Se não quiser, pronto: o sistema já está instalado, vazio,
    só com os seus dados. Nada do dono antigo vem junto.

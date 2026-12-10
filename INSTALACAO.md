@@ -178,6 +178,9 @@ Só depois de instalado, dentro do mesmo chat exclusivo, mostre o sistema para a
 - Mostre onde está o card do sistema e como ela abre o sistema.
 - Explique, com palavras simples e frases curtas, onde ficam as coisas principais:
   o Painel do dia, a Agenda, as Tarefas e os Cadastros.
+- Baixe a imagem de exemplo deste repositório, docs/imagens/pe-de-alface.png,
+  e mostre ela no chat para a pessoa. É só um exemplo: um pé de alface verde
+  crescendo na areia. Diga que é só um exemplo, para ela ver como é.
 - Diga o que ela pode fazer primeiro, com uma frase curta por coisa:
   ver o que tem para hoje, ver o calendário, criar uma tarefa.
 - Não faça perguntas de configuração aqui. Só mostre e explique.
