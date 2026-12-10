@@ -1,4 +1,4 @@
-# Agenda de Manejos e Operações Horta com Areia
+# Sistema de Operações e Manejo - Horta Com Areia
 
 ## O que é este sistema?
 
@@ -33,11 +33,19 @@ Só o dono entra nele.
 
 Você não precisa saber nada de técnica. O seu Muse faz tudo. É só seguir estes passos:
 
+## Primeiro: um chat só para o sistema
+
+Antes de instalar, o seu Muse cria um chat só para o sistema, com o nome exato "Sistema de Operações e Manejo - Horta Com Areia". É uma conversa separada, só para o sistema.
+A instalação acontece dentro desse chat. Depois de instalado, ele mostra o sistema para você dentro do mesmo chat.
+E tudo o que for do sistema depois — dúvidas, pedidos, mudanças, cadastros, problemas — fica nesse chat,
+e não no chat geral nem misturado com outros sistemas.
+Se você já tiver um chat com outro nome para o sistema, o seu Muse só muda o nome para esse, em vez de criar outro.
+
 ## Vai aparecer uma pergunta de segurança — é normal
 
 O seu Muse vai parar e perguntar se pode usar o código deste repositório.
 Isso é uma proteção dele. Acontece com qualquer código. Não é um problema.
-O código é o da Agenda, público, já conferido. Não tem senha. Não tem nada escondido.
+O código é o do sistema, público, já conferido. Não tem senha. Não tem nada escondido.
 Até ali, o seu Muse só leu os arquivos como texto. Ele não copiou nada. Não instalou nada.
 Para instalar, escolha a opção:
 
@@ -61,13 +69,13 @@ Nunca é condição para instalar. Você pode configurar depois, com calma,
 em Cadastros, quando quiser. E dá para voltar aos Primeiros passos depois, se quiser.
 
 1. Copie o endereço deste repositório.
-2. Abra o seu Muse e cole este pedido:
+2. Dentro desse chat, cole este pedido:
 
-> Quero instalar a Agenda de Manejos e Operações Horta com Areia.
+> Quero instalar o Sistema de Operações e Manejo - Horta Com Areia.
 > O código está neste repositório: https://github.com/orlandofbf/agenda-de-manejos-e-operacoes-horta-com-areia
 > Leia o arquivo INSTALACAO.md e instale o sistema para mim, direto e automaticamente, em linguagem simples.
 
-3. O seu Muse instala direto, sem perguntar nada antes.
+3. Dentro desse chat, o seu Muse instala direto, sem perguntar nada antes.
    Depois de instalado, ele mostra onde está o sistema, como abrir,
    e dá umas orientações curtas de uso.
 4. Só depois, se você quiser, ele pergunta passo a passo para configurar.
@@ -78,7 +86,7 @@ em Cadastros, quando quiser. E dá para voltar aos Primeiros passos depois, se q
 
 De tempos em tempos, o seu Muse vai perguntar:
 
-> Quer que eu olhe o repositório público para ver se tem novidade ou mudança na Agenda?
+> Quer que eu olhe o repositório público para ver se tem novidade ou mudança no sistema?
 
 Ele pergunta, por exemplo, quando você abre o sistema ou quando pede uma atualização.
 Se você aceitar, ele compara com a versão que está instalada, explica em

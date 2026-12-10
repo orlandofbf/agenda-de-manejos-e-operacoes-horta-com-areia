@@ -1,4 +1,4 @@
-// Drizzle schema — Agenda de Manejos Horta com Areia.
+// Drizzle schema — Sistema de Operações e Manejo - Horta Com Areia.
 //
 // Uso pessoal: o sistema é só do dono, sem alunos nem equipe.
 //

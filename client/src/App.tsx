@@ -2073,8 +2073,8 @@ function SidebarContent({
           <Leaf size={22} />
         </span>
         <div className="min-w-0">
-          <p className="font-display text-lg font-semibold leading-tight">Horta com Areia</p>
-          <p className="text-xs font-medium uppercase tracking-wider text-[var(--sidebar-dim)]">Agenda de manejos</p>
+          <p className="font-display text-lg font-semibold leading-tight">Sistema de Operações e Manejo</p>
+          <p className="text-xs font-medium uppercase tracking-wider text-[var(--sidebar-dim)]">Horta Com Areia</p>
         </div>
       </div>
 

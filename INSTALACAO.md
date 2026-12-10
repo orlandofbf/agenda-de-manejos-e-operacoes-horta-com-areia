@@ -1,4 +1,4 @@
-# Instalação — Agenda de Manejos e Operações Horta com Areia
+# Instalação — Sistema de Operações e Manejo - Horta Com Areia
 
 > Este arquivo é para o Muse da pessoa que vai instalar o sistema.
 > Muse, leia tudo antes de começar. Não pule nenhuma parte.
@@ -15,7 +15,7 @@ Explique para a pessoa, com palavras simples e frases curtas:
 
 - O seu Muse vai parar e perguntar se pode usar o código deste repositório.
 - Isso é uma proteção dele. Acontece com qualquer código. Não é um problema.
-- O código é o da Agenda, público, já conferido. Não tem senha. Não tem nada escondido.
+- O código é o do sistema, público, já conferido. Não tem senha. Não tem nada escondido.
 - Até ali, você só leu os arquivos como texto. Você não copiou nada. Não instalou nada.
 - Para instalar, a pessoa deve escolher a opção "Sim, pode instalar usando o código desse repositório".
 - Se ela escolher "Não", nada será instalado. Pare por aí.
@@ -31,9 +31,11 @@ Copie as telas, as regras e o banco vazio e monte o sistema.
 Não faça nenhuma pergunta de configuração antes de instalar.
 Não peça nome de local de produção, de trabalhador, de cultura ou de nada
 antes de instalar. A instalação não depende de nenhuma resposta.
-A ordem é esta: 1) ler as orientações; 2) depois do "Sim" de segurança,
-instalar direto e automaticamente; 3) só depois de instalado, mostrar
-o sistema e dar umas orientações curtas de uso. Isso é o Passo 0 e o Passo 1, logo abaixo.
+A ordem é esta: 0) criar o chat exclusivo com o nome exato do sistema;
+1) ler as orientações; 2) depois do "Sim" de segurança, instalar direto
+e automaticamente dentro desse chat; 3) só depois de instalado, mostrar
+o sistema dentro do mesmo chat e dar umas orientações curtas de uso.
+Isso é o Passo 0 e o Passo 1, logo abaixo — e o chat exclusivo vem antes de tudo.
 
 ## O que é este sistema?
 
@@ -121,6 +123,22 @@ Não envie banco de dados, não envie `app.db`, não envie `node_modules`,
 não envie pastas de build (`dist`, `.space-build`).
 O banco nasce vazio na instalação da pessoa.
 
+## Antes de instalar — criar um chat só para o sistema
+
+Muse, antes de instalar, crie um chat exclusivo para o sistema.
+Chat exclusivo é uma conversa separada, só para o sistema.
+
+- Crie o chat com o nome exato "Sistema de Operações e Manejo - Horta Com Areia".
+- Se a pessoa já tiver um chat com outro nome para o sistema, só mude o nome
+  para esse nome exato, em vez de criar outro.
+- Faça a instalação dentro desse chat exclusivo.
+- Depois de instalado, mostre o sistema dentro do mesmo chat: onde está o card,
+  como abrir, e umas orientações curtas de uso.
+- A partir daí, responda e trabalhe sobre o sistema sempre nesse chat exclusivo.
+  Tudo sobre o sistema — a instalação, dúvidas, pedidos, mudanças, cadastros,
+  problemas — fica concentrado nesse chat, e não no chat geral
+  nem misturado com outros sistemas.
+
 ## Passo 0 — Instalar direto e automaticamente
 
 Muse, instale direto, sem perguntar nada antes. Não pule esta parte.
@@ -133,7 +151,7 @@ O sistema instala vazio e já pode ser aberto.
 
 ## Passo 1 — Mostrar o sistema e dar orientações curtas
 
-Só depois de instalado, mostre o sistema para a pessoa:
+Só depois de instalado, dentro do mesmo chat exclusivo, mostre o sistema para a pessoa:
 
 - Mostre onde está o card do sistema e como ela abre o sistema.
 - Explique, com palavras simples e frases curtas, onde ficam as coisas principais:
@@ -348,7 +366,7 @@ Muse, esta regra vale sempre, para todo o tempo de uso:
 
 - De tempos em tempos — por exemplo, quando a pessoa abrir o sistema
   ou pedir uma atualização — ofereça, com estas palavras:
-  "Quer que eu olhe o repositório público para ver se tem novidade ou mudança na Agenda?"
+  "Quer que eu olhe o repositório público para ver se tem novidade ou mudança no sistema?"
 - Se a pessoa aceitar, compare o repositório público com a versão instalada dela.
   Olhe os arquivos e as mudanças novas no repositório.
 - Explique o que mudou em linguagem simples, com frases curtas,

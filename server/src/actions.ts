@@ -1,4 +1,4 @@
-// Actions — Agenda de Manejos Horta com Areia.
+// Actions — Sistema de Operações e Manejo - Horta Com Areia.
 //
 // Sistema de uso pessoal: tudo é dado do próprio dono (locais de produção,
 // tarefas, insumos...), gravado via ações e lido de volta sem cache de
