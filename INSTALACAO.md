@@ -31,7 +31,8 @@ Copie as telas, as regras e o banco vazio e monte o sistema.
 Não faça nenhuma pergunta de configuração antes de instalar.
 Não peça nome de local de produção, de trabalhador, de cultura ou de nada
 antes de instalar. A instalação não depende de nenhuma resposta.
-A ordem é esta: 0) criar o chat exclusivo com o nome exato do sistema;
+A ordem é esta: 0) a pessoa cola o link no chat principal — você NÃO instala
+ali, explica e cria o chat exclusivo, que já nasce com o link e as orientações;
 1) ler as orientações; 2) depois do "Sim" de segurança, instalar direto
 e automaticamente dentro desse chat; 3) só depois de instalado, mostrar
 o sistema dentro do mesmo chat e dar umas orientações curtas de uso.
@@ -125,19 +126,30 @@ O banco nasce vazio na instalação da pessoa.
 
 ## Antes de instalar — criar um chat só para o sistema
 
-Muse, antes de instalar, crie um chat exclusivo para o sistema.
-Chat exclusivo é uma conversa separada, só para o sistema.
+Muse, quando a pessoa colar o link deste repositório no chat principal,
+NÃO instale ali. Explique para a pessoa, com palavras simples e frases curtas,
+que você vai criar um chat só para o sistema, com o nome exato
+"Sistema de Operações e Manejo - Horta Com Areia", e diga para ela continuar por lá.
 
-- Crie o chat com o nome exato "Sistema de Operações e Manejo - Horta Com Areia".
-- Se a pessoa já tiver um chat com outro nome para o sistema, só mude o nome
-  para esse nome exato, em vez de criar outro.
-- Faça a instalação dentro desse chat exclusivo.
-- Depois de instalado, mostre o sistema dentro do mesmo chat: onde está o card,
-  como abrir, e umas orientações curtas de uso.
-- A partir daí, responda e trabalhe sobre o sistema sempre nesse chat exclusivo.
-  Tudo sobre o sistema — a instalação, dúvidas, pedidos, mudanças, cadastros,
-  problemas — fica concentrado nesse chat, e não no chat geral
-  nem misturado com outros sistemas.
+Crie esse chat exclusivo. O chat novo já tem que nascer carregado com o contexto:
+o link deste repositório, o nome do sistema e todas as orientações de instalação
+deste arquivo — instalar direto e automaticamente depois do "Sim" de segurança,
+sem perguntas de configuração antes, mostrar o sistema só depois,
+configurar passo a passo só depois e só se a pessoa quiser.
+
+Dentro do chat novo, continue a instalação, sem pedir para a pessoa colar
+o link de novo nem repetir nada.
+
+Depois de instalado, mostre o sistema dentro do mesmo chat: onde está o card,
+como abrir, e umas orientações curtas de uso.
+
+Se a pessoa já tiver um chat com outro nome para o sistema, só mude o nome
+para esse nome exato, em vez de criar outro.
+
+A partir daí, responda e trabalhe sobre o sistema sempre nesse chat exclusivo.
+Tudo sobre o sistema — a instalação, dúvidas, pedidos, mudanças, cadastros,
+problemas — fica concentrado nesse chat, e não no chat principal
+nem misturado com outros sistemas.
 
 ## Passo 0 — Instalar direto e automaticamente
 
@@ -147,7 +159,7 @@ Depois do "Sim" de segurança, copie as telas, as regras e o banco vazio
 e monte o sistema. Pronto. Sem nenhuma pergunta de configuração antes.
 Sem pedir nome de local de produção, de trabalhador, de cultura,
 de insumo ou de nada. Nenhuma resposta é condição para instalar.
-O sistema instala vazio e já pode ser aberto.
+O sistema instala vazio e já pode ser aberto. Faça isto dentro do chat exclusivo.
 
 ## Passo 1 — Mostrar o sistema e dar orientações curtas
 

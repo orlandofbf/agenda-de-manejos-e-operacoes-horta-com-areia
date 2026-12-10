@@ -35,11 +35,22 @@ Você não precisa saber nada de técnica. O seu Muse faz tudo. É só seguir es
 
 ## Primeiro: um chat só para o sistema
 
-Antes de instalar, o seu Muse cria um chat só para o sistema, com o nome exato "Sistema de Operações e Manejo - Horta Com Areia". É uma conversa separada, só para o sistema.
-A instalação acontece dentro desse chat. Depois de instalado, ele mostra o sistema para você dentro do mesmo chat.
-E tudo o que for do sistema depois — dúvidas, pedidos, mudanças, cadastros, problemas — fica nesse chat,
-e não no chat geral nem misturado com outros sistemas.
-Se você já tiver um chat com outro nome para o sistema, o seu Muse só muda o nome para esse, em vez de criar outro.
+Você vai mandar o link deste repositório no chat principal, o chat de sempre.
+Quando você colar o link lá, o seu Muse NÃO instala ali.
+Ele explica, com palavras simples, que vai criar um chat só para o sistema,
+com o nome exato "Sistema de Operações e Manejo - Horta Com Areia",
+e diz para você continuar por lá.
+
+O seu Muse cria esse chat. O chat novo já nasce com tudo dentro:
+o link do repositório, o nome do sistema e todas as orientações de instalação.
+Você não precisa colar o link de novo nem repetir nada.
+Dentro do chat novo, o seu Muse continua a instalação sozinho.
+
+A partir daí, tudo o que for do sistema — a instalação, dúvidas, pedidos,
+mudanças, cadastros, problemas — fica nesse chat, e não no chat principal
+nem misturado com outros sistemas.
+Se você já tiver um chat com outro nome para o sistema, o seu Muse só muda
+o nome para esse, em vez de criar outro.
 
 ## Vai aparecer uma pergunta de segurança — é normal
 
@@ -56,7 +67,7 @@ Depois do "Sim", ele instala direto e automaticamente, sem perguntar nada antes.
 Ele copia as telas, as regras e o banco vazio e monta o sistema.
 Não precisa responder pergunta nenhuma para instalar. Não precisa configurar nada na hora.
 
-Depois de instalado, ele mostra o sistema para você: onde está o card, como abrir,
+Depois de instalado, dentro do mesmo chat, ele mostra o sistema para você: onde está o card, como abrir,
 e dá umas orientações curtas de uso — onde ficam as coisas principais:
 o Painel do dia, a Agenda, as Tarefas e os Cadastros.
 
@@ -68,17 +79,13 @@ Configurar passo a passo é só uma opção, depois da instalação.
 Nunca é condição para instalar. Você pode configurar depois, com calma,
 em Cadastros, quando quiser. E dá para voltar aos Primeiros passos depois, se quiser.
 
-1. Copie o endereço deste repositório.
-2. Dentro desse chat, cole este pedido:
-
-> Quero instalar o Sistema de Operações e Manejo - Horta Com Areia.
-> O código está neste repositório: https://github.com/orlandofbf/agenda-de-manejos-e-operacoes-horta-com-areia
-> Leia o arquivo INSTALACAO.md e instale o sistema para mim, direto e automaticamente, em linguagem simples.
-
-3. Dentro desse chat, o seu Muse instala direto, sem perguntar nada antes.
+1. Copie o endereço deste repositório: https://github.com/orlandofbf/agenda-de-manejos-e-operacoes-horta-com-areia
+2. No chat principal, cole o endereço. O seu Muse não instala ali: ele explica, com palavras simples, que vai criar um chat só para o sistema e diz para você continuar por lá.
+3. O seu Muse cria o chat, com o nome exato "Sistema de Operações e Manejo - Horta Com Areia". O chat novo já nasce com tudo dentro: o link, o nome do sistema e as orientações. Você não precisa colar nada de novo nem repetir nada.
+4. Dentro do chat novo, o seu Muse instala direto, sem perguntar nada antes.
    Depois de instalado, ele mostra onde está o sistema, como abrir,
    e dá umas orientações curtas de uso.
-4. Só depois, se você quiser, ele pergunta passo a passo para configurar.
+5. Só depois, se você quiser, ele pergunta passo a passo para configurar.
    Se não quiser, pronto: o sistema já está instalado, vazio,
    só com os seus dados. Nada do dono antigo vem junto.
 
