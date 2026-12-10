@@ -127,7 +127,7 @@ export function fmtQty(n: number): string {
   return n.toLocaleString("pt-BR", { maximumFractionDigits: 3 });
 }
 
-/** O dono do sistema: executor padrão de toda programação e tarefa. */
+/** O dono do sistema: executor padrão de toda tarefa rotineira e tarefa única. */
 export const OWNER_NAME = "Você";
 
 /** Nome do executor para exibição: vazio (registro antigo) = o dono. */

@@ -26,7 +26,9 @@ Só o dono entra nele.
 - Deixa escolher quem vai fazer cada trabalho. Quem faz pode ser você ou um trabalhador.
   Trabalhador é só um nome na lista. Ele não entra no sistema. Não tem login nem senha.
 - Tem modelos prontos em um toque: Aplicação de defensivo, Aplicação foliar,
-  Sanitização e desinfecção, Irrigação e Colheita.
+  Sanitização e desinfecção, Irrigação e Colheita. Esses 5 tipos de operação
+  já vêm cadastrados no sistema, sem a pessoa precisar cadastrar um por um.
+  Se ela não quiser algum, dá para apagar em Cadastros.
 - Mostra a previsão do tempo no Painel do dia, quando a cidade e o estado
   do local de produção estão preenchidos em Cadastros: temperatura, umidade,
   vento e se vai chover hoje e amanhã. E avisa se a chuva pode atrapalhar

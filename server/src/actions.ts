@@ -16,6 +16,95 @@ function getDb(ctx: Ctx) {
   return ctx.db<typeof schema>();
 }
 
+// Tipos de operação padrão: os 5 modelos prontos já nascem cadastrados,
+// sem a pessoa precisar cadastrar um por um — inclusive numa instalação
+// do zero pelo GitHub. A semeadura acontece UMA vez (marcada em
+// operation_type_seed_state): cria só os que faltam, comparando por nome
+// (sem acento/maiúscula), preserva os tipos que a pessoa já cadastrou e
+// nunca duplica. Depois disso, deletar ou desativar um tipo em
+// Cadastros é definitivo: ele não volta sozinho. São os mesmos de
+// OPERATION_TEMPLATES no cliente.
+const DEFAULT_OPERATION_TYPES: {
+  name: string;
+  category: "defensivo" | "adubacao" | "manejo" | "irrigacao" | "colheita";
+  description: string;
+  defaultCarenciaDias: number;
+}[] = [
+  {
+    name: "Aplicação de defensivo",
+    category: "defensivo",
+    description:
+      "Modelo pronto: aplicação de defensivo. Confira a bula do produto que você usa e ajuste a carência se precisar.",
+    defaultCarenciaDias: 7,
+  },
+  {
+    name: "Aplicação foliar",
+    category: "adubacao",
+    description:
+      "Modelo pronto: aplicação foliar (solução nutritiva / fertilizante aplicado nas folhas).",
+    defaultCarenciaDias: 0,
+  },
+  {
+    name: "Sanitização e desinfecção",
+    category: "manejo",
+    description:
+      "Modelo pronto: sanitização e desinfecção de canteiros, ferramentas e estruturas.",
+    defaultCarenciaDias: 0,
+  },
+  {
+    name: "Irrigação",
+    category: "irrigacao",
+    description: "Modelo pronto: irrigação dos canteiros.",
+    defaultCarenciaDias: 0,
+  },
+  {
+    name: "Colheita",
+    category: "colheita",
+    description:
+      "Modelo pronto: colheita. A carência vale para as aplicações anteriores, não para a colheita.",
+    defaultCarenciaDias: 0,
+  },
+];
+
+function normalizeNameForCompare(value: string): string {
+  return value
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .trim()
+    .toLowerCase();
+}
+
+async function ensureDefaultOperationTypes(db: Db): Promise<void> {
+  let [seedRow] = await db
+    .select()
+    .from(schema.operationTypeSeedState)
+    .where(eq(schema.operationTypeSeedState.id, 1));
+  if (!seedRow) {
+    const [created] = await db
+      .insert(schema.operationTypeSeedState)
+      .values({ id: 1, seeded: 0 })
+      .returning();
+    seedRow = created;
+  }
+  if (!seedRow || seedRow.seeded === 1) return;
+  const existing = await db.select().from(schema.operationTypes);
+  const existingNames = new Set(existing.map((o) => normalizeNameForCompare(o.name)));
+  for (const t of DEFAULT_OPERATION_TYPES) {
+    if (existingNames.has(normalizeNameForCompare(t.name))) continue;
+    await db.insert(schema.operationTypes).values({
+      name: t.name,
+      category: t.category,
+      description: t.description,
+      defaultCarenciaDias: t.defaultCarenciaDias,
+      active: 1,
+    });
+  }
+  await db
+    .update(schema.operationTypeSeedState)
+    .set({ seeded: 1, seededAt: new Date() })
+    .where(eq(schema.operationTypeSeedState.id, 1));
+}
+
 // Executor padrão: o dono. Toda programação e tarefa precisa de um executor
 // definido; quando nenhum trabalhador é escolhido, quem executa é o dono.
 const OWNER_EXECUTOR = "Você";
@@ -77,7 +166,9 @@ function occurrenceDates(s: {
   if (s.recurrence === "semanal") {
     const marked = s.weekdays
       .split(",")
-      .map((x) => Number(x.trim()))
+      .map((x) => x.trim())
+      .filter((x) => x !== "")
+      .map((x) => Number(x))
       .filter((n) => Number.isInteger(n) && n >= 0 && n <= 6);
     const wanted = marked.length > 0 ? marked : [parseDate(start).getDay()];
     // Segunda-feira da semana da data inicial.
@@ -825,11 +916,12 @@ export const Actions = {
 
   getCatalog: defineAction({
     description:
-      "Retorna todos os cadastros: locais de produção, culturas, ciclos, tipos de operação, insumos, trabalhadores e programações.",
+      "Retorna todos os cadastros: locais de produção, culturas, ciclos, tipos de operação, insumos, trabalhadores e tarefas rotineiras. Na primeira abertura, os 5 tipos de operação modelo já nascem cadastrados (semeadura única, sem duplicar por nome e preservando cadastros da pessoa; depois ela pode deletar qualquer um em Cadastros e ele não volta).",
     request: z.object({}),
     response: catalogOut,
     async handler(ctx): Promise<z.infer<typeof catalogOut>> {
       const db = ctx.db<typeof schema>();
+      await ensureDefaultOperationTypes(db);
       const [productionPlaces, crops, cycles, operationTypes, inputs, employees, schedules] =
         await Promise.all([
           db.select().from(schema.productionPlaces).orderBy(asc(schema.productionPlaces.name)),
@@ -1119,7 +1211,7 @@ export const Actions = {
 
   saveEmployee: defineAction({
     description:
-      "Cria ou atualiza um trabalhador que pode ser escolhido como executor (responsável) de programações e tarefas. Sem permissões nem acesso ao sistema — é só um cadastro para seleção.",
+      "Cria ou atualiza um trabalhador que pode ser escolhido como executor (responsável) de tarefas rotineiras e tarefas únicas. Sem permissões nem acesso ao sistema — é só um cadastro para seleção.",
     request: z.object({
       id: z.number().int().positive().nullable().default(null),
       name: z.string().trim().min(1, "Informe o nome do trabalhador").max(120),
@@ -1170,10 +1262,10 @@ export const Actions = {
 
   saveSchedule: defineAction({
     description:
-      "Cria ou atualiza uma programação (com recorrência) e regenera as tarefas futuras ainda pendentes a partir dela. O executor (responsible) é obrigatório: sem um trabalhador escolhido, fica o dono.",
+      "Cria ou atualiza uma tarefa rotineira (com recorrência) e regenera as tarefas futuras ainda pendentes a partir dela. O executor (responsible) é obrigatório: sem um trabalhador escolhido, fica o dono.",
     request: z.object({
       id: z.number().int().positive().nullable().default(null),
-      title: z.string().trim().min(1, "Informe o título da programação").max(160),
+      title: z.string().trim().min(1, "Informe o título da tarefa rotineira").max(160),
       operationTypeId: idOrNull,
       productionPlaceId: idOrNull,
       cycleId: idOrNull,
@@ -1222,7 +1314,7 @@ export const Actions = {
         await db.update(schema.schedules).set(values).where(eq(schema.schedules.id, scheduleId));
       } else {
         const [row] = await db.insert(schema.schedules).values(values).returning();
-        if (!row) throw new Error("Não foi possível salvar a programação.");
+        if (!row) throw new Error("Não foi possível salvar a tarefa rotineira.");
         scheduleId = row.id;
       }
 
@@ -1283,7 +1375,7 @@ export const Actions = {
 
   deleteSchedule: defineAction({
     description:
-      "Exclui uma programação e as tarefas futuras ainda pendentes geradas por ela; tarefas já executadas são mantidas no histórico.",
+      "Exclui uma tarefa rotineira e as tarefas futuras ainda pendentes geradas por ela; tarefas já executadas são mantidas no histórico.",
     request: z.object({ id: z.number().int().positive() }),
     response: okResponse,
     async handler(ctx, args): Promise<z.infer<typeof okResponse>> {
@@ -1308,7 +1400,7 @@ export const Actions = {
 
   saveTask: defineAction({
     description:
-      "Cria uma tarefa avulsa na agenda ou atualiza os dados de uma tarefa existente. O executor (responsible) é obrigatório: sem um trabalhador escolhido, fica o dono.",
+      "Cria uma tarefa única na agenda ou atualiza os dados de uma tarefa existente. O executor (responsible) é obrigatório: sem um trabalhador escolhido, fica o dono.",
     request: z.object({
       id: z.number().int().positive().nullable().default(null),
       title: z.string().trim().min(1, "Informe o título da tarefa").max(160),
@@ -1485,7 +1577,7 @@ export const Actions = {
 
   deleteCatalogItem: defineAction({
     description:
-      "Exclui um item de cadastro (local de produção, cultura, ciclo, tipo de operação, insumo ou trabalhador) que ainda não esteja ligado a tarefas ou programações.",
+      "Exclui um item de cadastro (local de produção, cultura, ciclo, tipo de operação, insumo ou trabalhador) que ainda não esteja ligado a tarefas ou tarefas rotineiras.",
     request: z.object({
       kind: z.enum([
         "productionPlace",
@@ -1517,7 +1609,7 @@ export const Actions = {
       switch (args.kind) {
         case "productionPlace": {
           if (await usedByTasksOrSchedules(schema.tasks.productionPlaceId, schema.schedules.productionPlaceId)) {
-            throw new Error("Este local de produção já tem tarefas ou programações. Desative o cadastro em vez de excluir.");
+            throw new Error("Este local de produção já tem tarefas ou tarefas rotineiras. Desative o cadastro em vez de excluir.");
           }
           await db.delete(schema.productionPlaces).where(eq(schema.productionPlaces.id, args.id));
           break;
@@ -1530,21 +1622,21 @@ export const Actions = {
         }
         case "cycle": {
           if (await usedByTasksOrSchedules(schema.tasks.cycleId, schema.schedules.cycleId)) {
-            throw new Error("Este ciclo já tem tarefas ou programações. Encerre o ciclo em vez de excluir.");
+            throw new Error("Este ciclo já tem tarefas ou tarefas rotineiras. Encerre o ciclo em vez de excluir.");
           }
           await db.delete(schema.cycles).where(eq(schema.cycles.id, args.id));
           break;
         }
         case "operationType": {
           if (await usedByTasksOrSchedules(schema.tasks.operationTypeId, schema.schedules.operationTypeId)) {
-            throw new Error("Este tipo de operação já tem tarefas ou programações. Desative o cadastro em vez de excluir.");
+            throw new Error("Este tipo de operação já tem tarefas ou tarefas rotineiras. Desative o cadastro em vez de excluir.");
           }
           await db.delete(schema.operationTypes).where(eq(schema.operationTypes.id, args.id));
           break;
         }
         case "input": {
           if (await usedByTasksOrSchedules(schema.tasks.inputId, schema.schedules.inputId)) {
-            throw new Error("Este insumo já tem tarefas ou programações. Desative o cadastro em vez de excluir.");
+            throw new Error("Este insumo já tem tarefas ou tarefas rotineiras. Desative o cadastro em vez de excluir.");
           }
           await db.delete(schema.inputs).where(eq(schema.inputs.id, args.id));
           break;
@@ -1558,7 +1650,7 @@ export const Actions = {
             ? [undefined]
             : await db.select().from(schema.schedules).where(eq(schema.schedules.responsible, emp.name)).limit(1);
           if (t || s) {
-            throw new Error("Este trabalhador já está como executor em tarefas ou programações. Desative o cadastro em vez de excluir.");
+            throw new Error("Este trabalhador já está como executor em tarefas ou tarefas rotineiras. Desative o cadastro em vez de excluir.");
           }
           await db.delete(schema.employees).where(eq(schema.employees.id, args.id));
           break;

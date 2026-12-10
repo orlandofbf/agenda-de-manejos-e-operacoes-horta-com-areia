@@ -116,20 +116,63 @@ function errMsg(error: unknown): string {
   return error instanceof Error ? error.message : "Algo deu errado. Tente de novo.";
 }
 
-/** Select de chave estrangeira opcional: "" = nenhum. */
+/** Select de chave estrangeira opcional: "" = nenhum.
+ *  Quando não há opções, explica o que falta em linguagem simples e,
+ *  se `onCreateNew` for passado, permite cadastrar ali mesmo (sem sair
+ *  do formulário) e já seleciona o novo item. */
 function FkSelect({
   label,
   value,
   onChange,
   options,
   emptyLabel,
+  emptyHint,
+  createLabel,
+  createPlaceholder,
+  onCreateNew,
 }: {
   label: string;
   value: number | null;
   onChange: (v: number | null) => void;
   options: { id: number; label: string }[];
   emptyLabel: string;
+  emptyHint?: string;
+  createLabel?: string;
+  createPlaceholder?: string;
+  onCreateNew?: (name: string) => Promise<{ id: number; label: string }>;
 }) {
+  const [showCreate, setShowCreate] = useState(false);
+  const [newName, setNewName] = useState("");
+  const [creating, setCreating] = useState(false);
+  const [createError, setCreateError] = useState("");
+  const [extraOptions, setExtraOptions] = useState<{ id: number; label: string }[]>([]);
+  const mergedOptions = [
+    ...options,
+    ...extraOptions.filter((e) => !options.some((o) => o.id === e.id)),
+  ];
+  const isEmpty = mergedOptions.length === 0;
+
+  async function handleCreate() {
+    if (!onCreateNew) return;
+    if (!newName.trim()) {
+      setCreateError("Informe o nome para cadastrar.");
+      return;
+    }
+    setCreating(true);
+    setCreateError("");
+    try {
+      const created = await onCreateNew(newName.trim());
+      setExtraOptions((prev) => [...prev, created]);
+      onChange(created.id);
+      setNewName("");
+      setShowCreate(false);
+    } catch (e) {
+      setCreateError(errMsg(e));
+    } finally {
+      setCreating(false);
+    }
+  }
+
   return (
     <Field label={label}>
       <Select
@@ -138,12 +181,66 @@ function FkSelect({
         onChange={(e) => onChange(e.target.value === "" ? null : Number(e.target.value))}
       >
         <option value="">{emptyLabel}</option>
-        {options.map((o) => (
+        {mergedOptions.map((o) => (
           <option key={o.id} value={o.id}>
             {o.label}
           </option>
         ))}
       </Select>
+      {isEmpty && emptyHint ? (
+        <span className="mt-1.5 block rounded-lg bg-[var(--warn-bg)] px-2.5 py-2 text-sm leading-snug text-[var(--warn)]">
+          {emptyHint}
+        </span>
+      ) : null}
+      {onCreateNew ? (
+        showCreate ? (
+          <span className="mt-2 block space-y-2 rounded-[var(--radius)] border border-[var(--border)] bg-[var(--surface-alt)]/50 p-3">
+            <TextInput
+              aria-label={createLabel ?? "Nome do novo cadastro"}
+              value={newName}
+              onChange={(e) => setNewName(e.target.value)}
+              placeholder={createPlaceholder ?? "Nome do novo cadastro"}
+              autoFocus
+            />
+            {createError ? (
+              <span role="alert" className="block text-sm text-[var(--danger)]">
+                {createError}
+              </span>
+            ) : null}
+            <span className="flex gap-2">
+              <button
+                type="button"
+                disabled={creating}
+                onClick={() => void handleCreate()}
+                className="min-h-11 flex-1 rounded-[var(--radius)] bg-[var(--accent)] px-3 text-sm font-semibold text-[var(--on-accent)] disabled:opacity-50"
+              >
+                {creating ? "Cadastrando…" : "Cadastrar e selecionar"}
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setShowCreate(false);
+                  setCreateError("");
+                }}
+                className="min-h-11 rounded-[var(--radius)] border border-[var(--border)] bg-[var(--surface)] px-3 text-sm"
+              >
+                Cancelar
+              </button>
+            </span>
+            <span className="block text-xs leading-snug text-[var(--dim)]">
+              Você pode completar os detalhes depois em Cadastros.
+            </span>
+          </span>
+        ) : (
+          <button
+            type="button"
+            onClick={() => setShowCreate(true)}
+            className="mt-1.5 inline-flex min-h-9 items-center text-sm font-semibold text-[var(--accent)] underline decoration-dotted underline-offset-4"
+          >
+            + {createLabel ?? "Cadastrar novo"}
+          </button>
+        )
+      ) : null}
     </Field>
   );
 }
@@ -196,7 +293,7 @@ export function ProductionPlaceForm({
       }}
     >
       <Field label="Nome do local de produção">
-        <TextInput {...FIELDS.saveProductionPlace.name} value={name} onChange={(e) => setName(e.target.value)} autoFocus placeholder="Horta Escola, Minha horta, Horta…" />
+        <TextInput {...FIELDS.saveProductionPlace.name} value={name} onChange={(e) => setName(e.target.value)} autoFocus placeholder="Minha horta, Horta…" />
       </Field>
       <Field label="Tipo">
         <Select aria-label="Tipo do local de produção" value={kind} onChange={(e) => setKind(e.target.value)}>
@@ -308,9 +405,17 @@ export function CycleForm({
   prefill?: CyclePrefill;
 }) {
   const invalidate = useInvalidate();
+  const activePlacesForCycle = catalog.productionPlaces.filter((pp) => pp.active === 1);
+  const activeCropsForCycle = catalog.crops.filter((c) => c.active === 1);
+  const defaultPlaceForCycle = activePlacesForCycle[0]?.id ?? null;
+  const defaultCropForCycle = activeCropsForCycle.length === 1 ? (activeCropsForCycle[0]?.id ?? null) : null;
   const [label, setLabel] = useState(initial?.label ?? prefill?.label ?? "");
-  const [productionPlaceId, setProductionPlaceId] = useState<number | null>(initial?.productionPlaceId ?? prefill?.productionPlaceId ?? null);
-  const [cropId, setCropId] = useState<number | null>(initial?.cropId ?? prefill?.cropId ?? null);
+  const [productionPlaceId, setProductionPlaceId] = useState<number | null>(
+    initial?.productionPlaceId ?? prefill?.productionPlaceId ?? (initial ? null : defaultPlaceForCycle),
+  );
+  const [cropId, setCropId] = useState<number | null>(
+    initial?.cropId ?? prefill?.cropId ?? (initial ? null : defaultCropForCycle),
+  );
   const [plantedOn, setPlantedOn] = useState(initial?.plantedOn ?? prefill?.plantedOn ?? "");
   const [expectedHarvestOn, setExpectedHarvestOn] = useState(initial?.expectedHarvestOn ?? prefill?.expectedHarvestOn ?? "");
   const [status, setStatus] = useState<Cycle["status"]>(initial?.status ?? "ativo");
@@ -355,6 +460,14 @@ export function CycleForm({
         onChange={setCropId}
         options={catalog.crops.filter((c) => c.active === 1).map((c) => ({ id: c.id, label: cropLabel(c) }))}
         emptyLabel="Sem cultura definida"
+        emptyHint="Nenhuma cultura cadastrada ainda. Cadastre uma cultura aqui mesmo para poder selecionar."
+        createLabel="Cadastrar nova cultura"
+        createPlaceholder="Ex.: Alface, coentro, couve…"
+        onCreateNew={async (name) => {
+          const res = await api.saveCrop({ id: null, name, variety: "", notes: "", active: true });
+          invalidate();
+          return { id: res.id, label: name };
+        }}
       />
       <FkSelect
         label="Local de produção"
@@ -362,6 +475,14 @@ export function CycleForm({
         onChange={setProductionPlaceId}
         options={catalog.productionPlaces.filter((pp) => pp.active === 1).map((pp) => ({ id: pp.id, label: pp.name }))}
         emptyLabel="Sem local de produção definido"
+        emptyHint="Nenhum local de produção cadastrado ainda. Cadastre um local aqui mesmo para poder selecionar."
+        createLabel="Cadastrar novo local de produção"
+        createPlaceholder="Ex.: Minha horta…"
+        onCreateNew={async (name) => {
+          const res = await api.saveProductionPlace({ id: null, name, kind: "Canteiro", place: "", city: "", state: "", notes: "", active: true });
+          invalidate();
+          return { id: res.id, label: name };
+        }}
       />
       <div className="grid grid-cols-2 gap-3">
         <Field label="Plantio">
@@ -612,14 +733,40 @@ export function ResponsibleField({
   value: string;
   onChange: (v: string) => void;
 }) {
+  const invalidate = useInvalidate();
+  const [showCreate, setShowCreate] = useState(false);
+  const [newName, setNewName] = useState("");
+  const [creating, setCreating] = useState(false);
+  const [createError, setCreateError] = useState("");
   const employees = catalog.employees.filter((e) => e.active === 1);
   // Executor é obrigatório: vazio (registro antigo) cai no padrão, o dono.
   const current = value.trim() ? value : OWNER_NAME;
   // Mantém o nome atual selecionável mesmo se o cadastro foi desativado.
   const extra =
     current !== OWNER_NAME && !employees.some((e) => e.name === current) ? [current] : [];
+
+  async function handleCreate() {
+    if (!newName.trim()) {
+      setCreateError("Informe o nome do trabalhador.");
+      return;
+    }
+    setCreating(true);
+    setCreateError("");
+    try {
+      await api.saveEmployee({ id: null, name: newName.trim(), role: "", contact: "", notes: "", active: true });
+      invalidate();
+      onChange(newName.trim());
+      setNewName("");
+      setShowCreate(false);
+    } catch (e) {
+      setCreateError(errMsg(e));
+    } finally {
+      setCreating(false);
+    }
+  }
+
   return (
-    <Field label="Quem vai executar" hint="Toda programação e tarefa precisa de um executor definido. O padrão é você (o dono); escolha um trabalhador cadastrado quando for ele quem vai fazer.">
+    <Field label="Quem vai executar" hint="Toda tarefa rotineira e tarefa única precisa de um executor definido. O padrão é você (o dono); escolha um trabalhador cadastrado quando for ele quem vai fazer.">
       <Select aria-label="Quem vai executar" value={current} onChange={(e) => onChange(e.target.value)}>
         <option value={OWNER_NAME}>Você (dono) — padrão</option>
         {employees.map((e) => (
@@ -634,6 +781,58 @@ export function ResponsibleField({
           </option>
         ))}
       </Select>
+      {employees.length === 0 ? (
+        <span className="mt-1.5 block text-sm leading-snug text-[var(--dim)]">
+          Nenhum trabalhador cadastrado ainda — sem problema: o executor fica sendo você. Se outra pessoa for fazer, cadastre o trabalhador aqui mesmo.
+        </span>
+      ) : null}
+      {showCreate ? (
+        <span className="mt-2 block space-y-2 rounded-[var(--radius)] border border-[var(--border)] bg-[var(--surface-alt)]/50 p-3">
+          <TextInput
+            aria-label="Cadastrar novo trabalhador"
+            value={newName}
+            onChange={(e) => setNewName(e.target.value)}
+            placeholder="Nome de quem ajuda na horta"
+            autoFocus
+          />
+          {createError ? (
+            <span role="alert" className="block text-sm text-[var(--danger)]">
+              {createError}
+            </span>
+          ) : null}
+          <span className="flex gap-2">
+            <button
+              type="button"
+              disabled={creating}
+              onClick={() => void handleCreate()}
+              className="min-h-11 flex-1 rounded-[var(--radius)] bg-[var(--accent)] px-3 text-sm font-semibold text-[var(--on-accent)] disabled:opacity-50"
+            >
+              {creating ? "Cadastrando…" : "Cadastrar e selecionar"}
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setShowCreate(false);
+                setCreateError("");
+              }}
+              className="min-h-11 rounded-[var(--radius)] border border-[var(--border)] bg-[var(--surface)] px-3 text-sm"
+            >
+              Cancelar
+            </button>
+          </span>
+          <span className="block text-xs leading-snug text-[var(--dim)]">
+            Você pode completar função e contato depois em Cadastros.
+          </span>
+        </span>
+      ) : (
+        <button
+          type="button"
+          onClick={() => setShowCreate(true)}
+          className="mt-1.5 inline-flex min-h-9 items-center text-sm font-semibold text-[var(--accent)] underline decoration-dotted underline-offset-4"
+        >
+          + Cadastrar novo trabalhador
+        </button>
+      )}
     </Field>
   );
 }
@@ -654,6 +853,7 @@ export function TargetFields({
   };
   onChange: (patch: Partial<typeof values>) => void;
 }) {
+  const invalidate = useInvalidate();
   const cycles = catalog.cycles.filter(
     (c) => c.status === "ativo" && (values.productionPlaceId == null || c.productionPlaceId == null || c.productionPlaceId === values.productionPlaceId),
   );
@@ -665,6 +865,14 @@ export function TargetFields({
         onChange={(v) => onChange({ operationTypeId: v })}
         options={catalog.operationTypes.filter((o) => o.active === 1).map((o) => ({ id: o.id, label: o.name }))}
         emptyLabel="Sem tipo definido"
+        emptyHint="Nenhum tipo de operação cadastrado ainda. Os 5 modelos prontos (defensivo, foliar, sanitização, irrigação e colheita) já nascem cadastrados; se não aparecer nenhum, cadastre um aqui mesmo."
+        createLabel="Criar novo tipo de operação"
+        createPlaceholder="Ex.: Aplicação de defensivo, irrigação…"
+        onCreateNew={async (name) => {
+          const res = await api.saveOperationType({ id: null, name, category: "manejo", description: "", defaultCarenciaDias: 0, active: true });
+          invalidate();
+          return { id: res.id, label: name };
+        }}
       />
       <FkSelect
         label="Local de produção"
@@ -672,6 +880,14 @@ export function TargetFields({
         onChange={(v) => onChange({ productionPlaceId: v })}
         options={catalog.productionPlaces.filter((pp) => pp.active === 1).map((pp) => ({ id: pp.id, label: pp.name }))}
         emptyLabel="Sem local de produção definido"
+        emptyHint="Nenhum local de produção cadastrado ainda. Cadastre um local aqui mesmo para poder selecionar — ele já vem selecionado nas próximas vezes."
+        createLabel="Cadastrar novo local de produção"
+        createPlaceholder="Ex.: Minha horta…"
+        onCreateNew={async (name) => {
+          const res = await api.saveProductionPlace({ id: null, name, kind: "Canteiro", place: "", city: "", state: "", notes: "", active: true });
+          invalidate();
+          return { id: res.id, label: name };
+        }}
       />
       <FkSelect
         label="Ciclo/lote"
@@ -679,6 +895,14 @@ export function TargetFields({
         onChange={(v) => onChange({ cycleId: v })}
         options={cycles.map((c) => ({ id: c.id, label: c.label }))}
         emptyLabel="Sem ciclo definido"
+        emptyHint="Nenhum ciclo/lote cadastrado ainda para este local. Você pode deixar sem ciclo ou cadastrar um novo aqui mesmo."
+        createLabel="Cadastrar novo ciclo/lote"
+        createPlaceholder="Ex.: Alface — canteiro 3 — dezembro"
+        onCreateNew={async (name) => {
+          const res = await api.saveCycle({ id: null, label: name, productionPlaceId: values.productionPlaceId, cropId: null, plantedOn: "", expectedHarvestOn: "", status: "ativo", notes: "" });
+          invalidate();
+          return { id: res.id, label: name };
+        }}
       />
       <FkSelect
         label="Insumo/defensivo"
@@ -686,12 +910,20 @@ export function TargetFields({
         onChange={(v) => onChange({ inputId: v })}
         options={catalog.inputs.filter((i) => i.active === 1).map((i) => ({ id: i.id, label: i.name }))}
         emptyLabel="Sem insumo"
+        emptyHint="Nenhum insumo cadastrado ainda. Você pode deixar sem insumo ou cadastrar um novo aqui mesmo."
+        createLabel="Cadastrar novo insumo"
+        createPlaceholder="Nome do insumo/defensivo"
+        onCreateNew={async (name) => {
+          const res = await api.saveInput({ id: null, name, kind: "outro", unit: "L", stock: 0, lowStockThreshold: 0, carenciaDias: 0, notes: "", active: true });
+          invalidate();
+          return { id: res.id, label: name };
+        }}
       />
     </div>
   );
 }
 
-// ---------- programação ----------
+// ---------- tarefa rotineira ----------
 
 export function ScheduleForm({
   catalog,
@@ -705,11 +937,17 @@ export function ScheduleForm({
   const invalidate = useInvalidate();
   const [title, setTitle] = useState(initial?.title ?? "");
   const [responsible, setResponsible] = useState(initial?.responsible || OWNER_NAME);
+  // Padrões sensatos numa tarefa rotineira nova: local de produção = primeiro
+  // ativo cadastrado (o único, quando só há um); ciclo e insumo = o único
+  // ativo, quando só há um. Edição mantém o que já estava salvo.
+  const activePlacesSched = catalog.productionPlaces.filter((pp) => pp.active === 1);
+  const activeCyclesSched = catalog.cycles.filter((c) => c.status === "ativo");
+  const activeInputsSched = catalog.inputs.filter((i) => i.active === 1);
   const [target, setTarget] = useState({
     operationTypeId: initial?.operationTypeId ?? null,
-    productionPlaceId: initial?.productionPlaceId ?? null,
-    cycleId: initial?.cycleId ?? null,
-    inputId: initial?.inputId ?? null,
+    productionPlaceId: initial?.productionPlaceId ?? (initial ? null : (activePlacesSched[0]?.id ?? null)),
+    cycleId: initial?.cycleId ?? (initial ? null : activeCyclesSched.length === 1 ? (activeCyclesSched[0]?.id ?? null) : null),
+    inputId: initial?.inputId ?? (initial ? null : activeInputsSched.length === 1 ? (activeInputsSched[0]?.id ?? null) : null),
   });
   const [startDate, setStartDate] = useState(initial?.startDate ?? todayISO());
   const [untilDate, setUntilDate] = useState(initial?.untilDate ?? "");
@@ -752,7 +990,7 @@ export function ScheduleForm({
     onSuccess: (res) => {
       invalidate();
       if (!initial) {
-        setNotice(`Programação criada: ${res.generated} tarefa(s) gerada(s) na agenda.`);
+        setNotice(`Tarefa rotineira criada: ${res.generated} tarefa(s) gerada(s) na agenda.`);
         setTimeout(onDone, 900);
       } else {
         onDone();
@@ -774,7 +1012,7 @@ export function ScheduleForm({
       onSubmit={(e) => {
         e.preventDefault();
         if (!title.trim()) {
-          setError("Informe o título da programação.");
+          setError("Informe o título da tarefa rotineira.");
           return;
         }
         if (!startDate) {
@@ -864,7 +1102,7 @@ export function ScheduleForm({
       </div>
       {shortage && selectedInput ? (
         <p role="alert" className="flex items-start gap-2 rounded-[var(--radius)] bg-[var(--warn-bg)] px-3 py-2.5 text-sm font-medium text-[var(--warn)]">
-          Estoque insuficiente: {selectedInput.name} tem {shortage.available} {selectedInput.unit} em estoque e esta programação usa {shortage.needed} {selectedInput.unit} por vez. Ao executar, o sistema vai pedir sua confirmação antes de baixar.
+          Estoque insuficiente: {selectedInput.name} tem {shortage.available} {selectedInput.unit} em estoque e esta tarefa rotineira usa {shortage.needed} {selectedInput.unit} por vez. Ao executar, o sistema vai pedir sua confirmação antes de baixar.
         </p>
       ) : null}
       <Field label="Observações">
@@ -876,12 +1114,12 @@ export function ScheduleForm({
         </p>
       ) : null}
       <FormError message={error} />
-      <SaveRow pending={save.isPending} onCancel={onDone} submitLabel={initial ? "Salvar programação" : "Criar programação"} />
+      <SaveRow pending={save.isPending} onCancel={onDone} submitLabel={initial ? "Salvar tarefa rotineira" : "Criar tarefa rotineira"} />
     </form>
   );
 }
 
-// ---------- tarefa avulsa / edição ----------
+// ---------- tarefa única / edição ----------
 
 export function TaskForm({
   catalog,
@@ -897,11 +1135,15 @@ export function TaskForm({
   const invalidate = useInvalidate();
   const [title, setTitle] = useState(initial?.title ?? "");
   const [responsible, setResponsible] = useState(initial?.responsible || OWNER_NAME);
+  // Mesmos padrões da tarefa rotineira nova (ver ScheduleForm).
+  const activePlacesTask = catalog.productionPlaces.filter((pp) => pp.active === 1);
+  const activeCyclesTask = catalog.cycles.filter((c) => c.status === "ativo");
+  const activeInputsTask = catalog.inputs.filter((i) => i.active === 1);
   const [target, setTarget] = useState({
     operationTypeId: initial?.operationTypeId ?? null,
-    productionPlaceId: initial?.productionPlaceId ?? null,
-    cycleId: initial?.cycleId ?? null,
-    inputId: initial?.inputId ?? null,
+    productionPlaceId: initial?.productionPlaceId ?? (initial ? null : (activePlacesTask[0]?.id ?? null)),
+    cycleId: initial?.cycleId ?? (initial ? null : activeCyclesTask.length === 1 ? (activeCyclesTask[0]?.id ?? null) : null),
+    inputId: initial?.inputId ?? (initial ? null : activeInputsTask.length === 1 ? (activeInputsTask[0]?.id ?? null) : null),
   });
   const [date, setDate] = useState(initial?.date ?? defaultDate);
   const [timeStart, setTimeStart] = useState(initial?.timeStart ?? "");
@@ -912,9 +1154,54 @@ export function TaskForm({
   const [carencia, setCarencia] = useState(initial?.carenciaDias != null ? String(initial.carenciaDias) : "");
   const [notes, setNotes] = useState(initial?.notes ?? "");
   const [error, setError] = useState("");
+  const [notice, setNotice] = useState("");
+  // Transformar em tarefa rotineira: só faz sentido numa tarefa que ainda
+  // não faz parte de uma rotina e que ainda não foi executada.
+  const alreadyRoutine = initial?.scheduleId != null;
+  const canConvert =
+    !alreadyRoutine &&
+    (!initial || initial.status === "pendente" || initial.status === "ciente");
+  const [makeRoutine, setMakeRoutine] = useState(false);
+  const [recurrence, setRecurrence] = useState("semanal");
+  const [intervalCount, setIntervalCount] = useState("1");
+  const [weekdays, setWeekdays] = useState<number[]>([]);
+  const [untilDate, setUntilDate] = useState("");
 
   const save = useMutation({
-    mutationFn: async () =>
+    mutationFn: async (): Promise<{ generated?: number }> => {
+      const quantityValue =
+        quantity.trim() === "" ? null : Math.max(0, Number(quantity.replace(",", ".")) || 0);
+      const carenciaValue =
+        carencia.trim() === "" ? null : Math.max(0, Math.trunc(Number(carencia) || 0));
+      if (makeRoutine && canConvert) {
+        // Vira tarefa rotineira: cria a rotina a partir desta tarefa e o
+        // sistema gera as próximas ocorrências automaticamente.
+        const res = await api.saveSchedule({
+          id: null,
+          title: title.trim(),
+          ...target,
+          responsible,
+          startDate: date,
+          timeStart,
+          timeEnd,
+          recurrence: recurrence as "diaria" | "semanal" | "mensal",
+          intervalCount: Math.max(1, Math.trunc(Number(intervalCount) || 1)),
+          weekdays: weekdays.slice().sort((a, b) => a - b).join(","),
+          untilDate,
+          dose,
+          volume,
+          quantity: quantityValue,
+          carenciaDias: carenciaValue,
+          notes,
+          active: true,
+        });
+        if (initial) {
+          // A tarefa única original sai: a rotina já gerou a ocorrência
+          // dela (na mesma data) e as próximas.
+          await api.deleteTask({ id: initial.id });
+        }
+        return { generated: res.generated };
+      }
       await api.saveTask({
         id: initial?.id ?? null,
         title: title.trim(),
@@ -925,13 +1212,22 @@ export function TaskForm({
         timeEnd,
         dose,
         volume,
-        quantity: quantity.trim() === "" ? null : Math.max(0, Number(quantity.replace(",", ".")) || 0),
-        carenciaDias: carencia.trim() === "" ? null : Math.max(0, Math.trunc(Number(carencia) || 0)),
+        quantity: quantityValue,
+        carenciaDias: carenciaValue,
         notes,
-      }),
-    onSuccess: () => {
+      });
+      return {};
+    },
+    onSuccess: (res) => {
       invalidate();
-      onDone();
+      if (makeRoutine && canConvert) {
+        setNotice(
+          `Tarefa rotineira criada: ${res.generated ?? 0} ocorrência(s) gerada(s) na agenda.`,
+        );
+        setTimeout(onDone, 900);
+      } else {
+        onDone();
+      }
     },
     onError: (e) => setError(errMsg(e)),
   });
@@ -949,11 +1245,11 @@ export function TaskForm({
       onSubmit={(e) => {
         e.preventDefault();
         if (!title.trim()) {
-          setError("Informe o título da tarefa.");
+          setError("Informe o título da tarefa única.");
           return;
         }
         if (!date) {
-          setError("Informe a data da tarefa.");
+          setError("Informe a data da tarefa única.");
           return;
         }
         save.mutate();
@@ -975,6 +1271,79 @@ export function TaskForm({
           <TextInput type="time" aria-label="Horário de fim" value={timeEnd} onChange={(e) => setTimeEnd(e.target.value)} />
         </Field>
       </div>
+      {alreadyRoutine ? (
+        <p className="rounded-[var(--radius)] bg-[var(--surface-alt)] px-3 py-2.5 text-sm leading-snug text-[var(--dim)]">
+          Esta tarefa já faz parte de uma tarefa rotineira. Para mudar a repetição, edite a tarefa rotineira em Cadastros → Tarefas rotineiras.
+        </p>
+      ) : canConvert ? (
+        <div className="space-y-3 rounded-[var(--radius)] border border-[var(--border)] bg-[var(--surface-alt)]/50 p-3">
+          <label className="flex min-h-11 cursor-pointer items-start gap-2.5">
+            <input
+              type="checkbox"
+              checked={makeRoutine}
+              onChange={(e) => setMakeRoutine(e.target.checked)}
+              className="mt-0.5 h-5 w-5 shrink-0 accent-[var(--accent)]"
+            />
+            <span>
+              <span className="block font-semibold">Transformar em tarefa rotineira</span>
+              <span className="block text-sm leading-snug text-[var(--dim)]">
+                Repetir esta tarefa: ao salvar, ela passa a se repetir e as próximas ocorrências são geradas automaticamente na agenda. Sem marcar, continua sendo uma tarefa única, de uma vez só.
+              </span>
+            </span>
+          </label>
+          {makeRoutine ? (
+            <div className="space-y-3">
+              <div className="grid grid-cols-2 gap-3">
+                <Field label="Repetição">
+                  <Select aria-label="Repetição da tarefa rotineira" value={recurrence} onChange={(e) => setRecurrence(e.target.value)}>
+                    {Object.entries(RECURRENCE_LABEL)
+                      .filter(([value]) => value !== "unica")
+                      .map(([value, label]) => (
+                        <option key={value} value={value}>
+                          {label}
+                        </option>
+                      ))}
+                  </Select>
+                </Field>
+                <Field label="A cada (intervalo)" hint={recurrence === "diaria" ? "dias" : recurrence === "semanal" ? "semanas" : "meses"}>
+                  <TextInput {...FIELDS.saveSchedule.intervalCount} type="number" inputMode="numeric" value={intervalCount} onChange={(e) => setIntervalCount(e.target.value)} />
+                </Field>
+              </div>
+              {recurrence === "semanal" ? (
+                <Field label="Dias da semana" hint="Nenhum marcado = mesmo dia da data informada acima.">
+                  <div className="flex flex-wrap gap-2">
+                    {WEEKDAYS.map((label, idx) => {
+                      const on = weekdays.includes(idx);
+                      return (
+                        <button
+                          key={label}
+                          type="button"
+                          aria-pressed={on}
+                          aria-label={`Dia da semana: ${label}`}
+                          onClick={() => setWeekdays((w) => (on ? w.filter((x) => x !== idx) : [...w, idx]))}
+                          className={`min-h-10 rounded-full border px-3 text-sm ${
+                            on
+                              ? "border-[var(--accent)] bg-[var(--accent)] text-[var(--on-accent)]"
+                              : "border-[var(--border)] bg-[var(--surface)] text-[var(--text)]"
+                          }`}
+                        >
+                          {label}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </Field>
+              ) : null}
+              <Field label="Repetir até" hint="Pode deixar vazio: a rotina continua gerando ocorrências.">
+                <TextInput type="date" aria-label="Repetir até" value={untilDate} onChange={(e) => setUntilDate(e.target.value)} />
+              </Field>
+              <p className="text-sm leading-snug text-[var(--dim)]">
+                O horário da repetição é o de início e fim informados acima, e a primeira ocorrência é na data informada acima.
+              </p>
+            </div>
+          ) : null}
+        </div>
+      ) : null}
       <div className="grid grid-cols-2 gap-3">
         <Field label="Dose">
           <TextInput {...FIELDS.saveTask.dose} value={dose} onChange={(e) => setDose(e.target.value)} placeholder="Ex.: 5 mL/L" />
@@ -993,14 +1362,29 @@ export function TaskForm({
       </div>
       {shortage && selectedInput ? (
         <p role="alert" className="flex items-start gap-2 rounded-[var(--radius)] bg-[var(--warn-bg)] px-3 py-2.5 text-sm font-medium text-[var(--warn)]">
-          Estoque insuficiente: {selectedInput.name} tem {shortage.available} {selectedInput.unit} em estoque e esta tarefa usa {shortage.needed} {selectedInput.unit}. Ao executar, o sistema vai pedir sua confirmação antes de baixar.
+          Estoque insuficiente: {selectedInput.name} tem {shortage.available} {selectedInput.unit} em estoque e esta tarefa única usa {shortage.needed} {selectedInput.unit}. Ao executar, o sistema vai pedir sua confirmação antes de baixar.
         </p>
       ) : null}
       <Field label="Observações">
         <TextArea {...FIELDS.saveTask.notes} value={notes} onChange={(e) => setNotes(e.target.value)} />
       </Field>
+      {notice ? (
+        <p role="status" className="rounded-[var(--radius)] bg-[var(--ok-bg)] px-3 py-2 text-sm text-[var(--ok)]">
+          {notice}
+        </p>
+      ) : null}
       <FormError message={error} />
-      <SaveRow pending={save.isPending} onCancel={onDone} submitLabel={initial ? "Salvar tarefa" : "Adicionar tarefa"} />
+      <SaveRow
+        pending={save.isPending}
+        onCancel={onDone}
+        submitLabel={
+          makeRoutine && canConvert
+            ? "Criar tarefa rotineira"
+            : initial
+              ? "Salvar tarefa única"
+              : "Adicionar tarefa única"
+        }
+      />
     </form>
   );
 }

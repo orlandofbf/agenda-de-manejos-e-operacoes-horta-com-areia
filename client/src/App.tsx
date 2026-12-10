@@ -122,7 +122,7 @@ type CadSection =
   | "carencias";
 
 const CAD_SECTIONS: { id: CadSection; label: string; icon: ComponentType<{ size?: number | string; className?: string }> }[] = [
-  { id: "programacoes", label: "Programações", icon: Repeat },
+  { id: "programacoes", label: "Tarefas rotineiras", icon: Repeat },
   { id: "producao", label: "Locais de produção", icon: MapPin },
   { id: "culturas", label: "Culturas", icon: Wheat },
   { id: "ciclos", label: "Ciclos e lotes", icon: Layers },
@@ -509,8 +509,8 @@ function SheetView({
     operationType: sheet.initial ? "Editar tipo de operação" : "Novo tipo de operação",
     input: sheet.initial ? "Editar insumo" : "Novo insumo",
     employee: sheet.initial ? "Editar trabalhador" : "Novo trabalhador",
-    schedule: sheet.initial ? "Editar programação" : "Nova programação",
-    task: sheet.initial ? "Editar tarefa" : "Nova tarefa",
+    schedule: sheet.initial ? "Editar tarefa rotineira" : "Tarefa Rotineira",
+    task: sheet.initial ? "Editar tarefa única" : "Tarefa única",
   };
   return (
     <div className="fixed inset-0 z-50" role="dialog" aria-modal="true" aria-label={titles[sheet.kind]}>
@@ -637,7 +637,7 @@ function PrimeirosPassos({
       label: "Cadastrar um trabalhador",
       detail: employee
         ? `${employee.name}${employee.role ? ` — ${employee.role}` : ""} pode ser escolhido como executor`
-        : "Cadastre quem ajuda você na horta: ele vira uma opção de executor nas programações e tarefas. O executor continua obrigatório, com você como padrão.",
+        : "Cadastre quem ajuda você na horta: ele vira uma opção de executor nas tarefas rotineiras e nas tarefas únicas. O executor continua obrigatório, com você como padrão.",
       done: catalog.employees.length > 0,
       actionLabel: "Cadastrar",
       onAction: () => setSheet({ kind: "employee", initial: null }),
@@ -1057,7 +1057,7 @@ function HojeView({
             <p className="inline-flex items-center gap-1.5 text-sm font-medium text-[var(--sand)]">
               <Sun size={15} aria-hidden="true" /> {formatDayLong(today)} · {formatDayShort(today)}
             </p>
-            <h2 className="mt-1.5 font-display text-3xl font-semibold leading-tight">{greeting}, {OWNER_NAME}</h2>
+            <h2 className="mt-1.5 font-display text-3xl font-semibold leading-tight">{greeting}, Você</h2>
             <p className="mt-1 max-w-xl text-[var(--sidebar-dim)]">
               {tasks.isPending
                 ? "Carregando a sua agenda…"
@@ -1072,14 +1072,14 @@ function HojeView({
               onClick={() => setSheet({ kind: "schedule", initial: null })}
               className="inline-flex min-h-12 flex-1 items-center justify-center gap-2 rounded-[var(--radius)] bg-[var(--sand)] px-4 font-semibold text-[#241a05] sm:flex-none"
             >
-              <Repeat size={17} aria-hidden="true" /> Nova programação
+              <Repeat size={17} aria-hidden="true" /> Tarefa Rotineira
             </button>
             <button
               type="button"
               onClick={() => setSheet({ kind: "task", initial: null, defaultDate: today })}
               className="inline-flex min-h-12 flex-1 items-center justify-center gap-2 rounded-[var(--radius)] border border-[var(--sidebar-border)] px-4 font-medium text-[var(--sidebar-text)] sm:flex-none"
             >
-              <Plus size={17} aria-hidden="true" /> Tarefa avulsa
+              <Plus size={17} aria-hidden="true" /> Tarefa única
             </button>
           </div>
         </div>
@@ -1219,14 +1219,14 @@ function HojeView({
               <div className="rounded-[var(--radius)] border border-dashed border-[var(--border)] bg-[var(--surface)] p-5 text-center">
                 <p className="font-medium">Dia livre de manejos</p>
                 <p className="mx-auto mt-1 max-w-md text-sm text-[var(--dim)]">
-                  Nada marcado para hoje. Crie uma programação recorrente ou uma tarefa avulsa quando precisar.
+                  Nada marcado para hoje. Crie uma tarefa rotineira ou uma tarefa única quando precisar.
                 </p>
                 <button
                   type="button"
                   onClick={() => setSheet({ kind: "task", initial: null, defaultDate: today })}
                   className="mt-3 inline-flex min-h-10 items-center gap-1.5 rounded-[var(--radius)] bg-[var(--accent)] px-3.5 text-sm font-semibold text-[var(--on-accent)]"
                 >
-                  <Plus size={15} aria-hidden="true" /> Criar tarefa para hoje
+                  <Plus size={15} aria-hidden="true" /> Criar tarefa única para hoje
                 </button>
               </div>
             ) : (
@@ -1322,7 +1322,7 @@ function HojeView({
                 { label: "Culturas", value: catalog.crops.length },
                 { label: "Ciclos ativos", value: catalog.cycles.filter((c) => c.status === "ativo").length },
                 { label: "Insumos", value: catalog.inputs.length },
-                { label: "Programações", value: catalog.schedules.filter((s) => s.active === 1).length },
+                { label: "Tarefas rotineiras", value: catalog.schedules.filter((s) => s.active === 1).length },
               ].map((s) => (
                 <div key={s.label} className="rounded-lg bg-[var(--surface-alt)] px-1 py-2.5">
                   <dd className="font-display text-xl font-semibold leading-none">{s.value}</dd>
@@ -1511,7 +1511,7 @@ function AgendaView({
             onClick={() => setSheet({ kind: "task", initial: null, defaultDate: selected })}
             className="inline-flex min-h-10 shrink-0 items-center gap-1.5 rounded-[var(--radius)] bg-[var(--accent)] px-3 text-sm font-semibold text-[var(--on-accent)]"
           >
-            <Plus size={15} aria-hidden="true" /> Nova tarefa
+            <Plus size={15} aria-hidden="true" /> Tarefa única
           </button>
         </div>
         {conflicts.length > 0 ? (
@@ -1527,7 +1527,7 @@ function AgendaView({
           <p className="text-[var(--dim)]">Carregando…</p>
         ) : dayTasks.length === 0 ? (
           <p className="rounded-[var(--radius)] border border-dashed border-[var(--border)] bg-[var(--surface)] p-5 text-center text-[var(--dim)]">
-            Nenhuma tarefa neste dia. Toque em “Nova tarefa” para agendar um manejo.
+            Nenhuma tarefa neste dia. Toque em “Tarefa única” para agendar um manejo.
           </p>
         ) : (
           <div className="space-y-2.5">
@@ -1700,7 +1700,7 @@ function TarefasView({
         <p className="text-[var(--dim)]">Carregando…</p>
       ) : filtered.length === 0 ? (
         <p className="rounded-[var(--radius)] border border-dashed border-[var(--border)] bg-[var(--surface)] p-6 text-center text-[var(--dim)]">
-          Nenhuma tarefa encontrada com esses filtros. Ajuste a busca ou crie uma nova tarefa.
+          Nenhuma tarefa encontrada com esses filtros. Ajuste a busca ou crie uma tarefa única.
         </p>
       ) : (
         byDay.map(([date, dayTasks]) => (
@@ -1858,7 +1858,7 @@ function CadastrosView({
   const delSchedule = useMutation({
     mutationFn: async (id: number) => await api.deleteSchedule({ id }),
     onSuccess: invalidate,
-    onError: (e) => setError(e instanceof Error ? e.message : "Não foi possível excluir a programação."),
+    onError: (e) => setError(e instanceof Error ? e.message : "Não foi possível excluir a tarefa rotineira."),
   });
   const toggleSchedule = useMutation({
     mutationFn: async (s: Schedule) =>
@@ -1885,7 +1885,7 @@ function CadastrosView({
         active: s.active !== 1,
       }),
     onSuccess: invalidate,
-    onError: (e) => setError(e instanceof Error ? e.message : "Não foi possível alterar a programação."),
+    onError: (e) => setError(e instanceof Error ? e.message : "Não foi possível alterar a tarefa rotineira."),
   });
 
   const counts: Record<CadSection, number | null> = {
@@ -1973,9 +1973,9 @@ function CadastrosView({
 
         {section === "programacoes" ? (
           <div>
-            {panelHead("Programações", "Recorrências que geram as tarefas da agenda automaticamente.", "Nova programação", () => setSheet({ kind: "schedule", initial: null }))}
+            {panelHead("Tarefas rotineiras", "Tarefas que se repetem e geram as ocorrências da agenda automaticamente.", "Tarefa Rotineira", () => setSheet({ kind: "schedule", initial: null }))}
             {catalog.schedules.length === 0
-              ? emptyNote("Nenhuma programação criada. Crie a primeira para gerar tarefas recorrentes na agenda.")
+              ? emptyNote("Nenhuma tarefa rotineira criada. Crie a primeira para gerar ocorrências recorrentes na agenda.")
               : catalog.schedules.map((s) => {
                   const parts: string[] = [RECURRENCE_LABEL[s.recurrence] ?? s.recurrence];
                   if (s.recurrence !== "unica" && s.intervalCount > 1) parts.push(`a cada ${s.intervalCount}`);
@@ -2001,8 +2001,8 @@ function CadastrosView({
                         <RowActions
                           onEdit={() => setSheet({ kind: "schedule", initial: s })}
                           onDelete={() => delSchedule.mutate(s.id)}
-                          deleteLabel={`Excluir programação ${s.title}`}
-                          editLabel={`Editar programação ${s.title}`}
+                          deleteLabel={`Excluir tarefa rotineira ${s.title}`}
+                          editLabel={`Editar tarefa rotineira ${s.title}`}
                         />
                       </div>
                       <button
@@ -2011,7 +2011,7 @@ function CadastrosView({
                         onClick={() => toggleSchedule.mutate(s)}
                         className="mt-2 min-h-9 rounded-lg border border-[var(--border)] px-2.5 text-sm"
                       >
-                        {s.active === 1 ? "Pausar (remove as futuras pendentes)" : "Reativar programação"}
+                        {s.active === 1 ? "Pausar (remove as futuras pendentes)" : "Reativar tarefa rotineira"}
                       </button>
                     </div>
                   );
@@ -2283,14 +2283,14 @@ function SidebarContent({
           onClick={() => { onNewSchedule(); onNavigate?.(); }}
           className="flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-[var(--sand)] px-3 font-semibold text-[#241a05]"
         >
-          <Repeat size={17} aria-hidden="true" /> Nova programação
+          <Repeat size={17} aria-hidden="true" /> Tarefa Rotineira
         </button>
         <button
           type="button"
           onClick={() => { onNewTask(); onNavigate?.(); }}
           className="flex min-h-12 w-full items-center justify-center gap-2 rounded-xl border border-[var(--sidebar-border)] px-3 font-medium text-[var(--sidebar-text)]"
         >
-          <Plus size={17} aria-hidden="true" /> Tarefa avulsa
+          <Plus size={17} aria-hidden="true" /> Tarefa única
         </button>
       </div>
 
@@ -2372,7 +2372,7 @@ function SidebarContent({
         {catalog ? (
           <p className="flex items-center gap-2 px-1 text-xs text-[var(--sidebar-dim)]">
             <Home size={13} aria-hidden="true" />
-            {catalog.productionPlaces.length} local(is) de produção · {catalog.schedules.filter((s) => s.active === 1).length} programação(ões) ativa(s)
+            {catalog.productionPlaces.length} local(is) de produção · {catalog.schedules.filter((s) => s.active === 1).length} tarefa(s) rotineira(s) ativa(s)
           </p>
         ) : null}
         <p className="px-1 text-xs text-[var(--sidebar-dim)]">Você · uso pessoal</p>
@@ -2387,7 +2387,7 @@ const PAGE_HEAD: Record<Tab, { title: string; sub: string }> = {
   hoje: { title: "Painel do dia", sub: "O que precisa da sua atenção hoje na horta" },
   agenda: { title: "Agenda", sub: "Calendário mensal dos manejos e aplicações" },
   tarefas: { title: "Tarefas", sub: "Todas as tarefas, com busca e filtros por situação" },
-  cadastros: { title: "Cadastros", sub: "A estrutura da sua horta: locais de produção, culturas, insumos e programações" },
+  cadastros: { title: "Cadastros", sub: "A estrutura da sua horta: locais de produção, culturas, insumos e tarefas rotineiras" },
 };
 
 export function App() {
@@ -2490,14 +2490,14 @@ export function App() {
                 onClick={() => setSheet({ kind: "schedule", initial: null })}
                 className="inline-flex min-h-10 items-center gap-1.5 rounded-[var(--radius)] border border-[var(--border)] bg-[var(--surface)] px-3 text-sm font-medium"
               >
-                <Repeat size={15} aria-hidden="true" /> Programação
+                <Repeat size={15} aria-hidden="true" /> Tarefa Rotineira
               </button>
               <button
                 type="button"
                 onClick={() => setSheet({ kind: "task", initial: null, defaultDate: today })}
                 className="inline-flex min-h-10 items-center gap-1.5 rounded-[var(--radius)] bg-[var(--accent)] px-3 text-sm font-semibold text-[var(--on-accent)]"
               >
-                <Plus size={15} aria-hidden="true" /> Nova tarefa
+                <Plus size={15} aria-hidden="true" /> Tarefa única
               </button>
             </div>
           </div>
@@ -2530,7 +2530,7 @@ export function App() {
         </main>
       </div>
 
-      {/* Barra de ações fixa no celular: Nova programação e Nova tarefa sempre ao alcance do polegar */}
+      {/* Barra de ações fixa no celular: Tarefa Rotineira e Tarefa única sempre ao alcance do polegar */}
       <div className="pb-safe fixed inset-x-0 bottom-0 z-40 border-t border-[var(--border)] bg-[var(--surface)]/95 px-4 pt-2 shadow-[0_-6px_20px_rgba(18,42,25,0.10)] backdrop-blur lg:hidden">
         <div className="mx-auto flex max-w-6xl gap-2 pb-2">
           <button
@@ -2538,14 +2538,14 @@ export function App() {
             onClick={() => setSheet({ kind: "schedule", initial: null })}
             className="inline-flex min-h-[52px] flex-1 items-center justify-center gap-2 rounded-[var(--radius)] bg-[var(--sand)] px-3 font-semibold text-[#241a05]"
           >
-            <Repeat size={18} aria-hidden="true" /> Nova programação
+            <Repeat size={18} aria-hidden="true" /> Tarefa Rotineira
           </button>
           <button
             type="button"
             onClick={() => setSheet({ kind: "task", initial: null, defaultDate: today })}
             className="inline-flex min-h-[52px] flex-1 items-center justify-center gap-2 rounded-[var(--radius)] bg-[var(--accent)] px-3 font-semibold text-[var(--on-accent)]"
           >
-            <Plus size={18} aria-hidden="true" /> Nova tarefa
+            <Plus size={18} aria-hidden="true" /> Tarefa única
           </button>
         </div>
       </div>

@@ -206,6 +206,17 @@ export const setupState = sqliteTable("setup_state", {
   createdAt: createdAt(),
 });
 
+// Marca única (id = 1) de que os 5 tipos de operação modelo já foram
+// semeados uma vez. Depois de semeados, a pessoa pode deletar ou
+// desativar qualquer um em Cadastros e ele NÃO volta sozinho; tipos
+// que ela mesma cadastrou são sempre preservados, sem duplicar por nome.
+export const operationTypeSeedState = sqliteTable("operation_type_seed_state", {
+  id: integer("id").primaryKey(),
+  seeded: integer("seeded").notNull().default(0),
+  seededAt: integer("seeded_at", { mode: "timestamp_ms" }),
+  createdAt: createdAt(),
+});
+
 export const tasks = sqliteTable("tasks", {
   id: integer("id").primaryKey({ autoIncrement: true }),
   scheduleId: integer("schedule_id"),

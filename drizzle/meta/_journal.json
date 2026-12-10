@@ -71,6 +71,13 @@
       "when": 1796937883586,
       "tag": "0010_production_place_weather_location",
       "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "6",
+      "when": 1796939318429,
+      "tag": "0011_operation_type_seed_state",
+      "breakpoints": true
     }
   ]
 }

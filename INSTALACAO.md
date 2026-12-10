@@ -86,7 +86,7 @@ Não mude nada disto:
 - O local de produção único. Não existe mais Propriedade separada nem Local separado.
   É um campo só: Local de produção.
 - O trabalhador obrigatório no checklist e o executor obrigatório em cada
-  programação e tarefa, com o dono como padrão.
+  tarefa rotineira e tarefa única, com o dono como padrão.
 - O bom funcionamento no celular.
 
 ## O que vai mudar para a pessoa
@@ -98,7 +98,7 @@ Só isto muda, com os dados da pessoa:
 - Os trabalhadores.
 - As culturas. Cultura é o que a pessoa planta.
 - Os insumos. Insumo é o produto que a pessoa usa.
-- Os ciclos, as programações e as tarefas.
+- Os ciclos, as tarefas rotineiras e as tarefas únicas.
 
 O sistema nasce vazio. Não vem nenhum dado junto.
 Não invente nenhum dado. Não preencha nada sem a pessoa dizer.
@@ -126,6 +126,7 @@ Monte o sistema com estes arquivos, na mesma pasta, com os mesmos nomes:
   `drizzle/0008_update_state_table.sql`,
   `drizzle/0009_setup_state_skip_initial_setup.sql`,
   `drizzle/0010_production_place_weather_location.sql`,
+  `drizzle/0011_operation_type_seed_state.sql`,
   `drizzle/meta/_journal.json`
 - `AGENTS.md` e `DATA-PLAN.md`
 
@@ -301,7 +302,7 @@ Pergunte:
 > ou regar todo dia. Me diga qual trabalho, de quanto em quanto tempo,
 > em qual local, e quem vai fazer.
 
-Cadastre como programação, com repetição e com o executor.
+Cadastre como tarefa rotineira, com repetição e com o executor.
 O executor é quem vai fazer. Se a pessoa não disser ninguém,
 o executor é o dono. Explique isso.
 
@@ -313,13 +314,15 @@ Mostre o checklist dos Primeiros passos e confira com a pessoa:
 - Trabalhador cadastrado.
 - Cultura cadastrada.
 - Primeiro ciclo criado.
-- Tipo de operação criado.
+- Tipo de operação: os 5 modelos prontos (Aplicação de defensivo, Aplicação
+  foliar, Sanitização e desinfecção, Irrigação e Colheita) já vêm cadastrados.
+  Não precisa criar nenhum. Se a pessoa não quiser algum, dá para apagar em
+  Cadastros.
 - Insumo cadastrado.
 
 Se faltar algo, pergunte se ela quer completar agora ou depois.
 Mostre os modelos prontos em um toque e explique cada um com uma frase curta.
-Não cadastre nenhum modelo como tarefa. Modelo é só um atalho para criar
-um tipo de operação, quando a pessoa clicar nele.
+Não cadastre nenhum modelo como tarefa.
 
 ## Passo 3 — Conferir no final
 
@@ -328,7 +331,7 @@ Antes de dizer que terminou, confira:
 - O sistema abre com os dados da pessoa e nada de outra pessoa.
 - O nome do dono é o nome dela, em todo lugar.
 - Não existe nenhuma propriedade, local, cultura, trabalhador, insumo,
-  tarefa ou programação que ela não tenha dito.
+  tarefa rotineira ou tarefa única que ela não tenha dito.
 - Se ela preferiu configurar depois: o sistema abre vazio, com a faixa
   "Configuração inicial pulada", e dá para voltar aos Primeiros passos
   depois, no botão "Ver os Primeiros passos", ou ir direto para Cadastros.
@@ -339,15 +342,15 @@ Antes de dizer que terminou, confira:
 - O executor padrão é o dono.
 
 Depois diga, com palavras simples, que está pronto e o que ela pode fazer primeiro:
-cadastrar um ciclo, criar uma programação ou criar uma tarefa avulsa.
-Tarefa avulsa é uma tarefa que acontece só uma vez, sem repetição.
+cadastrar um ciclo, criar uma tarefa rotineira ou criar uma tarefa única.
+Tarefa única é uma tarefa que acontece só uma vez, sem repetição. Na tela da tarefa única há a caixa "Transformar em tarefa rotineira": se a pessoa marcar, ela vira uma tarefa rotineira, que se repete.
 
 ## Atualização segura — sem apagar os dados da pessoa
 
 Muse, isto é muito importante. Leia com atenção antes de qualquer atualização.
 
 A pessoa pode já estar usando o sistema há dias, com os dados dela dentro:
-local de produção, trabalhadores, culturas, ciclos, insumos, programações e tarefas.
+local de produção, trabalhadores, culturas, ciclos, insumos, tarefas rotineiras e tarefas únicas.
 Quando sair uma novidade no repositório público, ela pode atualizar o dela também.
 Mas nunca apague os dados dela. Nunca zere o sistema na atualização.
 Nunca recrie o sistema do zero por cima de um que já está em uso.
@@ -358,7 +361,7 @@ Faça a atualização sempre nesta ordem:
 
 Antes de mexer em qualquer coisa, confira e guarde os dados da pessoa:
 local de produção, trabalhadores, culturas, ciclos, insumos,
-programações e tarefas. Anote quantos tem de cada um.
+tarefas rotineiras e tarefas únicas. Anote quantas tem de cada uma.
 Diga para a pessoa, com palavras simples, o que você guardou.
 Exemplo: "Guardei o seu local de produção, 2 trabalhadores, 3 culturas
 e 5 tarefas. Nada vai se perder."
@@ -373,7 +376,7 @@ Não toque no banco. Não apague tabela. Não limpe nada.
 
 Depois de atualizar, confira com a pessoa se tudo continua lá:
 o local de produção, os trabalhadores, as culturas, os ciclos,
-os insumos, as programações e as tarefas.
+os insumos, as tarefas rotineiras e as tarefas únicas.
 Mostre a contagem de antes e a contagem de depois.
 Se faltar qualquer coisa, pare e avise na hora.
 Não diga que terminou se algo sumiu.
@@ -423,7 +426,7 @@ Muse, esta regra vale sempre, para todo o tempo de uso:
 
 - Só o dono usa o sistema. Ninguém mais entra.
 - Não crie login, senha, convite ou permissão para ninguém.
-- Não invente dados, tarefas, insumos ou programações.
+- Não invente dados, tarefas, insumos ou tarefas rotineiras.
 - Não use palavra difícil. Se precisar de um termo técnico, explique ao lado,
   com palavra simples.
 - Foco em hidroponia. Não cadastre cultivo em solo por enquanto.
