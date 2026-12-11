@@ -298,7 +298,7 @@ function TaskCard({
           </span>
           <div className="min-w-0 flex-1">
             <div className="flex items-start justify-between gap-2">
-              <h4 className="font-semibold leading-snug text-[var(--text)]">{task.title}</h4>
+              <h4 className="min-w-0 font-semibold leading-snug text-[var(--text)]">{task.title}</h4>
               {statusChip(task.status)}
             </div>
             <p className="mt-0.5 flex flex-wrap items-center gap-x-1.5 text-sm text-[var(--dim)]">
@@ -579,7 +579,7 @@ function PrimeirosPassos({
   });
 
   const place =
-    catalog.productionPlaces.find((l) => l.name.toLowerCase().includes("horta escola")) ?? catalog.productionPlaces[0] ?? null;
+    catalog.productionPlaces[0] ?? null;
   const crop =
     catalog.crops.find((c) => c.name.toLowerCase().includes("alface")) ?? catalog.crops[0] ?? null;
   const employee = catalog.employees[0] ?? null;
@@ -651,35 +651,39 @@ function PrimeirosPassos({
 
   return (
     <section aria-label="Primeiros passos" className="rounded-[var(--radius)] border-2 border-[var(--sand)] bg-[var(--surface)] p-4 shadow-[0_6px_20px_rgba(18,42,25,0.10)] sm:p-5">
-      <div className="flex flex-wrap items-center gap-2.5">
-        <span aria-hidden="true" className="flex h-10 w-10 items-center justify-center rounded-xl bg-[var(--sand-soft)] text-[var(--warn)]">
-          <Rocket size={19} />
-        </span>
-        <div className="min-w-0 flex-1">
-          <h3 className="font-display text-xl font-semibold leading-tight">Primeiros passos</h3>
-          <p className="text-sm text-[var(--dim)]">
-            {doneCount} de {totalCount} prontos — complete o básico e a agenda começa a trabalhar por você.
-          </p>
+      <div className="flex flex-col gap-2.5 sm:flex-row sm:flex-wrap sm:items-center">
+        <div className="flex min-w-0 items-center gap-2.5 sm:flex-1">
+          <span aria-hidden="true" className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[var(--sand-soft)] text-[var(--warn)]">
+            <Rocket size={19} />
+          </span>
+          <div className="min-w-0 flex-1">
+            <h3 className="font-display text-xl font-semibold leading-tight">Primeiros passos</h3>
+            <p className="text-sm text-[var(--dim)]">
+              {doneCount} de {totalCount} prontos — complete o básico e a agenda começa a trabalhar por você.
+            </p>
+          </div>
+          <span className="shrink-0 rounded-full bg-[var(--sand-soft)] px-3 py-1 text-sm font-bold text-[var(--warn)]">{doneCount}/{totalCount}</span>
         </div>
-        <span className="rounded-full bg-[var(--sand-soft)] px-3 py-1 text-sm font-bold text-[var(--warn)]">{doneCount}/{totalCount}</span>
-        <button
-          type="button"
-          onClick={onDismiss}
-          disabled={dismissing}
-          aria-label="Pular a configuração inicial"
-          className="inline-flex min-h-11 shrink-0 items-center rounded-[var(--radius)] border border-[var(--border)] px-3 text-sm font-medium text-[var(--dim)] disabled:opacity-50"
-        >
-          {dismissing ? "Pulando…" : "Pular a configuração inicial"}
-        </button>
-        <button
-          type="button"
-          onClick={onDismiss}
-          disabled={dismissing}
-          aria-label="Fechar os Primeiros passos e configurar depois"
-          className="flex min-h-11 min-w-11 shrink-0 items-center justify-center rounded-full border border-[var(--border)] disabled:opacity-50"
-        >
-          <X size={18} aria-hidden="true" />
-        </button>
+        <div className="flex items-center gap-2.5">
+          <button
+            type="button"
+            onClick={onDismiss}
+            disabled={dismissing}
+            aria-label="Pular a configuração inicial"
+            className="inline-flex min-h-11 flex-1 items-center justify-center rounded-[var(--radius)] border border-[var(--border)] px-3 text-sm font-medium text-[var(--dim)] disabled:opacity-50 sm:flex-none"
+          >
+            {dismissing ? "Pulando…" : "Pular a configuração inicial"}
+          </button>
+          <button
+            type="button"
+            onClick={onDismiss}
+            disabled={dismissing}
+            aria-label="Fechar os Primeiros passos e configurar depois"
+            className="flex min-h-11 min-w-11 shrink-0 items-center justify-center rounded-full border border-[var(--border)] disabled:opacity-50"
+          >
+            <X size={18} aria-hidden="true" />
+          </button>
+        </div>
       </div>
       <div aria-hidden="true" className="mt-3 h-2 overflow-hidden rounded-full bg-[var(--surface-alt)]">
         <div className="h-full rounded-full bg-[var(--sand)] transition-all" style={{ width: `${(doneCount / totalCount) * 100}%` }} />
@@ -689,7 +693,7 @@ function PrimeirosPassos({
         {steps.map((step) => (
           <li
             key={step.label}
-            className={`flex items-center gap-3 rounded-xl border px-3 py-2.5 ${
+            className={`flex flex-wrap items-center gap-3 rounded-xl border px-3 py-2.5 ${
               step.done
                 ? "border-[var(--border)] bg-[var(--surface-alt)]/60"
                 : step.optional
@@ -702,7 +706,7 @@ function PrimeirosPassos({
             ) : (
               <Circle size={22} aria-hidden="true" className={`shrink-0 ${step.optional ? "text-[var(--dim)]" : "text-[var(--warn)]"}`} />
             )}
-            <span className="min-w-0 flex-1">
+            <span className="min-w-[10rem] flex-1">
               <span className={`block font-semibold leading-snug ${step.done ? "text-[var(--dim)]" : ""}`}>
                 {step.label}
                 {step.optional && !step.done ? <span className="font-normal text-[var(--dim)]"> (opcional)</span> : null}
@@ -713,7 +717,7 @@ function PrimeirosPassos({
               <button
                 type="button"
                 onClick={step.onAction}
-                className="inline-flex min-h-11 shrink-0 items-center rounded-[var(--radius)] bg-[var(--accent)] px-3.5 text-sm font-semibold text-[var(--on-accent)]"
+                className="ml-auto inline-flex min-h-11 shrink-0 items-center rounded-[var(--radius)] bg-[var(--accent)] px-3.5 text-sm font-semibold text-[var(--on-accent)]"
               >
                 {step.actionLabel}
               </button>
@@ -824,17 +828,19 @@ function WeatherCard({
   // Sem localização configurada: aviso simples, sem erro e sem dado inventado.
   if (!data || !data.configured) {
     return (
-      <section aria-label="Previsão do tempo" className="flex flex-wrap items-center gap-3 rounded-[var(--radius)] border border-[var(--border)] bg-[var(--surface)] px-4 py-3 shadow-[0_1px_2px_rgba(18,42,25,0.05)]">
-        <span aria-hidden="true" className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[var(--surface-alt)] text-[var(--accent)]">
-          <CloudSun size={19} />
-        </span>
-        <p className="min-w-0 flex-1 text-sm leading-snug">
-          Configure a localização do local de produção em Cadastros para ver a previsão do tempo
-        </p>
+      <section aria-label="Previsão do tempo" className="flex flex-col gap-3 rounded-[var(--radius)] border border-[var(--border)] bg-[var(--surface)] px-4 py-3 shadow-[0_1px_2px_rgba(18,42,25,0.05)] sm:flex-row sm:items-center">
+        <div className="flex min-w-0 items-center gap-3 sm:flex-1">
+          <span aria-hidden="true" className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[var(--surface-alt)] text-[var(--accent)]">
+            <CloudSun size={19} />
+          </span>
+          <p className="min-w-0 flex-1 text-sm leading-snug">
+            Configure a localização do local de produção em Cadastros para ver a previsão do tempo
+          </p>
+        </div>
         <button
           type="button"
           onClick={() => goTo("cadastros")}
-          className="inline-flex min-h-11 items-center rounded-[var(--radius)] border border-[var(--border)] px-3.5 text-sm font-medium"
+          className="inline-flex min-h-11 shrink-0 items-center self-start rounded-[var(--radius)] border border-[var(--border)] px-3.5 text-sm font-medium sm:self-auto"
         >
           Ir para Cadastros
         </button>
@@ -845,7 +851,7 @@ function WeatherCard({
   if (!data.ok) {
     return (
       <section aria-label="Previsão do tempo" className="rounded-[var(--radius)] border border-[var(--border)] bg-[var(--surface)] p-4 shadow-[0_1px_2px_rgba(18,42,25,0.05)] sm:p-5">
-        <div className="flex flex-wrap items-center gap-3">
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
           <div className="min-w-0 flex-1">
             <h3 className="flex items-center gap-2 font-display text-lg font-semibold">
               <CloudSun size={19} aria-hidden="true" /> Previsão do tempo
@@ -859,7 +865,7 @@ function WeatherCard({
             type="button"
             onClick={() => void weather.refetch()}
             disabled={weather.isFetching}
-            className="inline-flex min-h-11 items-center gap-2 rounded-[var(--radius)] border border-[var(--border)] px-3.5 text-sm font-medium disabled:opacity-50"
+            className="inline-flex min-h-11 shrink-0 items-center gap-2 self-start rounded-[var(--radius)] border border-[var(--border)] px-3.5 text-sm font-medium disabled:opacity-50 sm:self-auto"
           >
             <RefreshCw size={15} aria-hidden="true" /> Tentar de novo
           </button>
@@ -978,7 +984,7 @@ function KpiCard({
     <div className="rounded-[var(--radius)] border border-[var(--border)] bg-[var(--surface)] p-4 shadow-[0_1px_2px_rgba(18,42,25,0.05)]">
       <div className="flex items-center justify-between gap-2">
         <p className="text-sm font-medium text-[var(--dim)]">{label}</p>
-        <span aria-hidden="true" className={`flex h-8 w-8 items-center justify-center rounded-lg ${tones[tone]}`}>
+        <span aria-hidden="true" className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg ${tones[tone]}`}>
           <Icon size={16} />
         </span>
       </div>
@@ -1103,16 +1109,18 @@ function HojeView({
       {setupIncomplete && setupDismissed ? (
         <section
           aria-label="Configuração inicial pulada"
-          className="flex flex-wrap items-center gap-3 rounded-[var(--radius)] border border-[var(--border)] bg-[var(--surface)] px-4 py-3 shadow-[0_1px_2px_rgba(18,42,25,0.05)]"
+          className="flex flex-col gap-3 rounded-[var(--radius)] border border-[var(--border)] bg-[var(--surface)] px-4 py-3 shadow-[0_1px_2px_rgba(18,42,25,0.05)] sm:flex-row sm:items-center"
         >
-          <span aria-hidden="true" className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[var(--sand-soft)] text-[var(--warn)]">
-            <Rocket size={19} />
-          </span>
-          <div className="min-w-0 flex-1">
-            <p className="font-semibold leading-snug">Configuração inicial pulada</p>
-            <p className="text-sm leading-snug text-[var(--dim)]">
-              Sem problema: configure tudo quando quiser, manualmente em Cadastros, ou retome o guia passo a passo.
-            </p>
+          <div className="flex min-w-0 items-center gap-3 sm:flex-1">
+            <span aria-hidden="true" className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[var(--sand-soft)] text-[var(--warn)]">
+              <Rocket size={19} />
+            </span>
+            <div className="min-w-0 flex-1">
+              <p className="font-semibold leading-snug">Configuração inicial pulada</p>
+              <p className="text-sm leading-snug text-[var(--dim)]">
+                Sem problema: configure tudo quando quiser, manualmente em Cadastros, ou retome o guia passo a passo.
+              </p>
+            </div>
           </div>
           <div className="flex flex-wrap gap-2">
             <button
@@ -1142,7 +1150,7 @@ function HojeView({
           </h3>
           <div className="mt-2.5 space-y-2">
             {shortageTasks.map(({ task, shortage }) => (
-              <div key={task.id} className="flex flex-wrap items-center gap-2 rounded-lg bg-[var(--surface)] px-3 py-2.5">
+              <div key={task.id} className="flex flex-col gap-2 rounded-lg bg-[var(--surface)] px-3 py-2.5 sm:flex-row sm:items-center">
                 <p className="min-w-0 flex-1 text-sm">
                   <span className="font-semibold">Estoque insuficiente para “{task.title}”</span> ({formatDayLong(task.date)}):{" "}
                   {shortage.input.name} tem {fmtQty(shortage.available)} {shortage.input.unit} e a tarefa programa usar {fmtQty(shortage.needed)} {shortage.input.unit}.
@@ -1150,14 +1158,14 @@ function HojeView({
                 <button
                   type="button"
                   onClick={() => onEdit(task)}
-                  className="inline-flex min-h-11 shrink-0 items-center rounded-[var(--radius)] border border-[var(--border)] px-3 text-sm font-medium"
+                  className="inline-flex min-h-11 shrink-0 items-center self-start rounded-[var(--radius)] border border-[var(--border)] px-3 text-sm font-medium sm:self-auto"
                 >
                   Abrir tarefa
                 </button>
               </div>
             ))}
             {lowInputs.map((input) => (
-              <div key={input.id} className="flex flex-wrap items-center gap-2 rounded-lg bg-[var(--surface)] px-3 py-2.5">
+              <div key={input.id} className="flex flex-col gap-2 rounded-lg bg-[var(--surface)] px-3 py-2.5 sm:flex-row sm:items-center">
                 <p className="min-w-0 flex-1 text-sm">
                   <span className="font-semibold">{input.stock <= 0 ? "Estoque zerado" : "Estoque baixo"}: {input.name}</span> — saldo de {fmtQty(input.stock)} {input.unit}
                   {input.lowStockThreshold > 0 ? ` (seu alerta dispara em ${fmtQty(input.lowStockThreshold)} ${input.unit})` : ""}.
@@ -1165,7 +1173,7 @@ function HojeView({
                 <button
                   type="button"
                   onClick={() => setSheet({ kind: "input", initial: input })}
-                  className="inline-flex min-h-11 shrink-0 items-center rounded-[var(--radius)] border border-[var(--border)] px-3 text-sm font-medium"
+                  className="inline-flex min-h-11 shrink-0 items-center self-start rounded-[var(--radius)] border border-[var(--border)] px-3 text-sm font-medium sm:self-auto"
                 >
                   Ajustar insumo
                 </button>
@@ -1499,8 +1507,8 @@ function AgendaView({
       </section>
 
       <section aria-label="Tarefas do dia selecionado" className="min-w-0">
-        <div className="mb-3 flex items-center justify-between gap-2">
-          <div>
+        <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+          <div className="min-w-0">
             <h4 className="font-display text-xl font-semibold">{formatDayLong(selected)}</h4>
             <p className="text-sm text-[var(--dim)]">
               {selected === today ? "Hoje · " : ""}{dayTasks.length} tarefa(s) neste dia
@@ -1900,8 +1908,8 @@ function CadastrosView({
   };
 
   const itemRow = (key: string, title: string, sub: string, actions: ReactNode) => (
-    <div key={key} className="flex items-start justify-between gap-3 border-b border-[var(--border)] py-3 last:border-0">
-      <div className="min-w-0">
+    <div key={key} className="flex flex-wrap items-start gap-x-3 gap-y-2 border-b border-[var(--border)] py-3 last:border-0">
+      <div className="min-w-0 flex-1 basis-44">
         <p className="font-semibold leading-snug">{title}</p>
         {sub ? <p className="mt-0.5 text-sm text-[var(--dim)]">{sub}</p> : null}
       </div>
@@ -1945,19 +1953,21 @@ function CadastrosView({
                 type="button"
                 aria-current={active ? "page" : undefined}
                 onClick={() => setSection(id)}
-                className={`flex min-h-11 items-center gap-2.5 rounded-xl px-3 text-sm font-medium lg:w-full ${
+                className={`flex min-h-11 flex-col items-stretch justify-center gap-1 rounded-xl px-3 py-1.5 text-sm font-medium lg:w-full lg:flex-row lg:items-center lg:gap-2.5 lg:py-0 ${
                   active
                     ? "bg-[var(--accent)] text-[var(--on-accent)]"
                     : "text-[var(--text)] hover:bg-[var(--surface-alt)]"
                 }`}
               >
-                <Icon size={17} aria-hidden="true" />
-                <span className="min-w-0 truncate">{label}</span>
-                {count != null ? (
-                  <span className={`ml-auto rounded-full px-2 py-0.5 text-xs font-bold ${active ? "bg-[var(--on-accent)] text-[var(--accent)]" : "bg-[var(--surface-alt)] text-[var(--dim)]"}`}>
-                    {count}
-                  </span>
-                ) : null}
+                <span className="flex items-center justify-between lg:contents">
+                  <Icon size={17} aria-hidden="true" className="shrink-0" />
+                  {count != null ? (
+                    <span className={`ml-auto shrink-0 rounded-full px-2 py-0.5 text-xs font-bold ${active ? "bg-[var(--on-accent)] text-[var(--accent)]" : "bg-[var(--surface-alt)] text-[var(--dim)]"}`}>
+                      {count}
+                    </span>
+                  ) : null}
+                </span>
+                <span className="min-w-0 leading-tight">{label}</span>
               </button>
             );
           })}
@@ -1986,8 +1996,8 @@ function CadastrosView({
                   parts.push(`Executor: ${executorName(s.responsible)}`);
                   return (
                     <div key={s.id} className="border-b border-[var(--border)] py-3 last:border-0">
-                      <div className="flex items-start justify-between gap-3">
-                        <div className="min-w-0">
+                      <div className="flex flex-wrap items-start gap-x-3 gap-y-2">
+                        <div className="min-w-0 flex-1 basis-44">
                           <p className="font-semibold leading-snug">
                             {s.title}
                             {s.active !== 1 ? (
@@ -2124,8 +2134,8 @@ function CadastrosView({
               ? emptyNote("Nenhum insumo cadastrado ainda.")
               : catalog.inputs.map((i) => (
                   <div key={i.id} className="border-b border-[var(--border)] py-3 last:border-0">
-                    <div className="flex items-start justify-between gap-3">
-                      <div className="min-w-0">
+                    <div className="flex flex-wrap items-start gap-x-3 gap-y-2">
+                      <div className="min-w-0 flex-1 basis-44">
                         <p className="font-semibold leading-snug">{i.name}</p>
                         <p className="mt-0.5 text-sm text-[var(--dim)]">
                           {INPUT_KINDS[i.kind] ?? i.kind}
@@ -2209,7 +2219,7 @@ function CarenciasSection({ catalog }: { catalog: Catalog }) {
             }`}
           >
             <div className="flex items-start justify-between gap-2">
-              <p className="font-semibold leading-snug">{item.title}</p>
+              <p className="min-w-0 flex-1 font-semibold leading-snug">{item.title}</p>
               <span className={`shrink-0 rounded-full px-2.5 py-1 text-xs font-semibold ${item.active ? "bg-[var(--danger)] text-white" : "bg-[var(--ok-bg)] text-[var(--ok)]"}`}>
                 {item.active ? "Em carência" : "Liberado"}
               </span>
@@ -2248,6 +2258,7 @@ function SidebarContent({
   onNewSchedule,
   onNewTask,
   onNavigate,
+  inDrawer,
 }: {
   tab: Tab;
   goTo: (t: Tab) => void;
@@ -2258,6 +2269,7 @@ function SidebarContent({
   onNewSchedule: () => void;
   onNewTask: () => void;
   onNavigate?: () => void;
+  inDrawer?: boolean;
 }) {
   const navBadge = (id: Tab): number => {
     if (id === "hoje") return badges.atrasadas + badges.carencias + badges.estoqueBaixo;
@@ -2265,8 +2277,8 @@ function SidebarContent({
   };
   return (
     <div className="flex h-full flex-col bg-[var(--sidebar)] text-[var(--sidebar-text)]">
-      {/* Marca */}
-      <div className="flex items-center gap-3 px-5 pb-5 pt-6">
+      {/* Marca (na gaveta, espaço à direita para o botão de fechar não cobrir o nome) */}
+      <div className={`flex items-center gap-3 px-5 pb-5 pt-6 ${inDrawer ? "pr-16" : ""}`}>
         <span aria-hidden="true" className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-[var(--sand)] text-[#241a05]">
           <Leaf size={22} />
         </span>
@@ -2460,7 +2472,7 @@ export function App() {
             >
               <X size={18} aria-hidden="true" />
             </button>
-            <SidebarContent {...sidebarProps} onNavigate={() => setNavOpen(false)} />
+            <SidebarContent {...sidebarProps} onNavigate={() => setNavOpen(false)} inDrawer />
           </div>
         </div>
       ) : null}

@@ -1260,10 +1260,12 @@ export function TaskForm({
       </Field>
       <TargetFields catalog={catalog} values={target} onChange={(patch) => setTarget((t) => ({ ...t, ...patch }))} />
       <ResponsibleField catalog={catalog} value={responsible} onChange={setResponsible} />
-      <div className="grid grid-cols-3 gap-3">
-        <Field label="Data">
-          <TextInput type="date" aria-label="Data da tarefa" value={date} onChange={(e) => setDate(e.target.value)} />
-        </Field>
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+        <div className="col-span-2 sm:col-span-1">
+          <Field label="Data">
+            <TextInput type="date" aria-label="Data da tarefa" value={date} onChange={(e) => setDate(e.target.value)} />
+          </Field>
+        </div>
         <Field label="Início">
           <TextInput type="time" aria-label="Horário de início" value={timeStart} onChange={(e) => setTimeStart(e.target.value)} />
         </Field>
