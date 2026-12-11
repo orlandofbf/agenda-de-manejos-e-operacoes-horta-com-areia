@@ -51,7 +51,6 @@ import {
   CATEGORIES,
   INPUT_KINDS,
   NEXT_STATUS,
-  OPERATION_TEMPLATES,
   OWNER_NAME,
   RECURRENCE_LABEL,
   STATUS_LABEL,
@@ -562,22 +561,6 @@ function PrimeirosPassos({
   onDismiss: () => void;
   dismissing: boolean;
 }) {
-  const queryClient = useQueryClient();
-  const [error, setError] = useState("");
-  const createTemplate = useMutation({
-    mutationFn: async (t: (typeof OPERATION_TEMPLATES)[number]) =>
-      await api.saveOperationType({
-        id: null,
-        name: t.name,
-        category: t.category,
-        description: t.description,
-        defaultCarenciaDias: t.defaultCarenciaDias,
-        active: true,
-      }),
-    onSuccess: () => void queryClient.invalidateQueries({ queryKey: ["catalog"] }),
-    onError: (e) => setError(e instanceof Error ? e.message : "Não foi possível criar o modelo."),
-  });
-
   const place =
     catalog.productionPlaces[0] ?? null;
   const crop =
@@ -621,7 +604,7 @@ function PrimeirosPassos({
     },
     {
       label: "Criar um tipo de operação",
-      detail: "Use um dos modelos prontos abaixo ou cadastre o seu",
+      detail: "Os tipos modelo já vêm criados; você pode editar, criar o seu ou apagar em Cadastros → Operações",
       done: catalog.operationTypes.length > 0,
       actionLabel: "Nova operação",
       onAction: () => setSheet({ kind: "operationType", initial: null }),
@@ -725,49 +708,6 @@ function PrimeirosPassos({
           </li>
         ))}
       </ol>
-
-      <div className="mt-4">
-        <p className="text-sm font-semibold">Modelos prontos de operação — 1 toque</p>
-        <p className="text-sm text-[var(--dim)]">Criam o tipo de operação na hora, já com a carência sugerida. Você pode editar depois em Cadastros → Operações.</p>
-        <div className="mt-2.5 grid grid-cols-1 gap-2 sm:grid-cols-2">
-          {OPERATION_TEMPLATES.map((t) => {
-            const created = catalog.operationTypes.some((o) => o.name === t.name);
-            const Icon = categoryIcon(t.category);
-            return (
-              <button
-                key={t.name}
-                type="button"
-                disabled={created || createTemplate.isPending}
-                onClick={() => createTemplate.mutate(t)}
-                aria-label={created ? `${t.name} já criado` : `Criar modelo ${t.name}`}
-                className="flex min-h-[64px] items-center gap-3 rounded-xl border border-[var(--border)] bg-[var(--surface)] px-3.5 py-3 text-left disabled:opacity-60"
-              >
-                <span aria-hidden="true" className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-[var(--surface-alt)] text-[var(--accent)]">
-                  <Icon size={18} />
-                </span>
-                <span className="min-w-0 flex-1">
-                  <span className="block font-semibold leading-snug">{t.name}</span>
-                  <span className="block text-sm text-[var(--dim)]">{t.blurb}</span>
-                </span>
-                {created ? (
-                  <span className="inline-flex shrink-0 items-center gap-1 text-sm font-semibold text-[var(--ok)]">
-                    <Check size={15} aria-hidden="true" /> Criado
-                  </span>
-                ) : (
-                  <span className="inline-flex shrink-0 items-center gap-1 text-sm font-semibold text-[var(--accent)]">
-                    <Plus size={15} aria-hidden="true" /> Criar
-                  </span>
-                )}
-              </button>
-            );
-          })}
-        </div>
-        {error ? (
-          <p role="alert" className="mt-2 text-sm text-[var(--danger)]">
-            {error}
-          </p>
-        ) : null}
-      </div>
     </section>
   );
 }

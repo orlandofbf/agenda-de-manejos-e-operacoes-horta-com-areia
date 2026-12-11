@@ -163,48 +163,4 @@ export function stockShortage(
   return { input, needed: task.quantity, available: input.stock };
 }
 
-/** Modelos prontos de tipo de operação (1 toque), com carência sugerida. */
-export const OPERATION_TEMPLATES: {
-  name: string;
-  category: "defensivo" | "adubacao" | "irrigacao" | "colheita" | "manejo";
-  defaultCarenciaDias: number;
-  description: string;
-  blurb: string;
-}[] = [
-  {
-    name: "Aplicação de defensivo",
-    category: "defensivo",
-    defaultCarenciaDias: 7,
-    description: "Modelo pronto: aplicação de defensivo. Confira a bula do produto que você usa e ajuste a carência se precisar.",
-    blurb: "Carência sugerida: 7 dias",
-  },
-  {
-    name: "Aplicação foliar",
-    category: "adubacao",
-    defaultCarenciaDias: 0,
-    description: "Modelo pronto: aplicação foliar (solução nutritiva / fertilizante aplicado nas folhas).",
-    blurb: "Sem carência",
-  },
-  {
-    name: "Sanitização e desinfecção",
-    category: "manejo",
-    defaultCarenciaDias: 0,
-    description: "Modelo pronto: sanitização e desinfecção de canteiros, ferramentas e estruturas.",
-    blurb: "Sem carência",
-  },
-  {
-    name: "Irrigação",
-    category: "irrigacao",
-    defaultCarenciaDias: 0,
-    description: "Modelo pronto: irrigação dos canteiros.",
-    blurb: "Sem carência",
-  },
-  {
-    name: "Colheita",
-    category: "colheita",
-    defaultCarenciaDias: 0,
-    description: "Modelo pronto: colheita. A carência vale para as aplicações anteriores, não para a colheita.",
-    blurb: "Sem carência",
-  },
-];
 
